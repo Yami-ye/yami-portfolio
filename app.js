@@ -605,11 +605,11 @@
   document.querySelectorAll('a[href="#experience"]').forEach((link) => {
     link.addEventListener("click", (e) => {
       e.preventDefault();
-      const isMobile = window.innerWidth <= 960;
+      const isMobile = window.innerWidth <= 768;
       const targetEl = isMobile ? ticketSheet : document.getElementById("experience");
       if (!targetEl) return;
-      const navH = siteNav ? siteNav.offsetHeight : 56;
-      const targetTop = targetEl.getBoundingClientRect().top + window.scrollY - navH + 2;
+      const navOffset = isMobile ? 0 : (siteNav ? siteNav.offsetHeight : 56);
+      const targetTop = targetEl.getBoundingClientRect().top + window.scrollY - navOffset;
       window.scrollTo({
         top: Math.max(0, targetTop),
         behavior: prefersReducedMotion ? "auto" : "smooth"
