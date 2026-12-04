@@ -3,7 +3,7 @@
  */
 window.YAMI_SITE_CONFIG = {
   // 上线前填入个人小游戏「脑子滚、僵尸追」的实际独立网址
-  gameUrl: "",
+  gameUrl: "https://brainescape.top/",
   // 求职公开邮箱（支持直接选中或轻点一键复制）
   email: "18188987016@163.com",
   // 求职公开电话（支持直接选中或轻点一键复制）
