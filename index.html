@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>叶敏 Yami｜用户增长 &amp; 个人小游戏</title>
+  <meta name="description" content="叶敏（Yami），北邮硕士 2027 届。我做用户增长，也做小游戏。" />
+  <link rel="icon" type="image/png" href="sprites/favicon.png?v=2" />
+  <link rel="apple-touch-icon" href="sprites/favicon.png?v=2" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 隐藏 SVG 光学色散滤镜（供 3D 滚筒上下/左右相邻展柜复刻 OLIVERA 镜头红蓝彩边） -->
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;">
+    <defs>
+      <filter id="olivera-chroma-blur" filterUnits="objectBoundingBox" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="1.15" result="blurred" />
+        <feColorMatrix in="blurred" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="rOnly" />
+        <feColorMatrix in="blurred" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="gOnly" />
+        <feColorMatrix in="blurred" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="bOnly" />
+        <feOffset in="rOnly" dx="-3.2" dy="0" result="rShift" />
+        <feOffset in="bOnly" dx="3.2" dy="0" result="bShift" />
+        <feBlend in="rShift" in2="gOnly" mode="screen" result="rg" />
+        <feBlend in="rg" in2="bShift" mode="screen" result="rgb" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- 桌面端自定义大号像素光标（鼠标移入互动区切换为像素手） -->
+  <div id="pixel-cursor" class="pixel-cursor" aria-hidden="true">
+    <img src="sprites/cursor-arrow.png" alt="" class="cursor-img cursor-arrow" />
+    <img src="sprites/cursor-hand.png" alt="" class="cursor-img cursor-hand" />
+  </div>
+
+  <!-- 极简顶部导航（无简历 PDF 下载入口） -->
+  <header class="site-nav" id="site-nav">
+    <a href="#hero" class="nav-brand" data-cursor="pointer">
+      <span class="nav-star" aria-hidden="true">✦</span>
+      <span>YAMI</span>
+    </a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#experience" class="nav-link nav-link-pill" data-cursor="pointer">经历</a>
+      <a href="#contact" class="nav-link" data-cursor="pointer">联系</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ==================== 1. 魔法夜空首屏 HERO ==================== -->
+    <section id="hero" class="hero" aria-label="首屏介绍">
+      <!-- Seth Lukin 风格暗底像素涟漪交互画布（薰衣草紫 + 星光金） -->
+      <canvas id="hero-ripple-canvas" class="ripple-canvas" aria-hidden="true"></canvas>
+
+      <!-- 夜空像素星月与云朵装饰 -->
+      <div class="hero-sky-decor" aria-hidden="true">
+        <img src="sprites/hero-moon.png" alt="" class="sky-moon" />
+        <img src="sprites/hero-cloud-sm.png" alt="" class="sky-cloud-sm" />
+        <span class="sky-sparkle sp-1">✦</span>
+        <span class="sky-sparkle sp-2">✦</span>
+        <span class="sky-sparkle sp-3">✦</span>
+        <span class="sky-sparkle sp-4">✦</span>
+      </div>
+
+      <div class="hero-inner">
+        <!-- 手机端完整 Yami 标题（Ya + mi 紧拼，保留星轨与金星） -->
+        <div class="hero-title-mobile" aria-hidden="true">
+          <span class="hero-char-mask"><img src="sprites/hero-ya.png" alt="" class="hero-word-img hero-ya-mobile" style="--i:0" /></span>
+          <span class="hero-char-mask"><img src="sprites/hero-mi.png" alt="" class="hero-word-img hero-mi-mobile" style="--i:1" /></span>
+        </div>
+
+        <!-- 桌面端 Ya [人物 + 紫色光环 + 小书小掌机] mi 横排主舞台 -->
+        <div class="hero-stage">
+          <div class="hero-letters hero-letters-left" aria-hidden="true">
+            <span class="hero-char-mask">
+              <img src="sprites/hero-ya.png" alt="" class="hero-word-img hero-ya-img" style="--i:0" />
+            </span>
+          </div>
+
+          <div class="hero-character-col">
+            <!-- 角色头顶气泡：白底浅紫像素框，初始问候与悬停提示共用同一位置 -->
+            <div class="speech-bubble hero-bubble" id="hero-bubble" role="status" aria-live="polite">
+              <span id="hero-bubble-text">Hi，我是 Yami <span class="bubble-heart" aria-hidden="true">✦</span></span>
+            </div>
+
+            <div class="hero-char-stage-mask">
+              <button
+                type="button"
+                id="hero-character-btn"
+                class="hero-character-btn"
+                data-cursor="pointer"
+                aria-label="点击叶敏的像素角色，打开隐藏掌机查看个人小游戏"
+                aria-expanded="false"
+                aria-controls="hero-handheld-modal"
+              >
+                <span class="character-sprite-wrap">
+                  <!-- 静止/悬停使用的完整原图 -->
+                  <img src="sprites/yami-idle.png" alt="叶敏像素形象，戴蓝星月巫师帽和圆框眼镜" class="char-img char-idle" />
+                  <img src="sprites/yami-smile.png" alt="" class="char-img char-smile" aria-hidden="true" />
+                  <!-- 进场跳跃瞬间专用：手部与脚部分层动作骨架 -->
+                  <span class="char-rig" aria-hidden="true">
+                    <img src="sprites/yami-rig-leg-l.png" alt="" class="rig-part rig-leg-l" />
+                    <img src="sprites/yami-rig-leg-r.png" alt="" class="rig-part rig-leg-r" />
+                    <img src="sprites/yami-rig-arm-l.png" alt="" class="rig-part rig-arm-l" />
+                    <img src="sprites/yami-rig-arm-r.png" alt="" class="rig-part rig-arm-r" />
+                    <img src="sprites/yami-rig-torso.png" alt="" class="rig-part rig-torso" />
+                  </span>
+                </span>
+              </button>
+            </div>
+
+            <!-- 脚下紫色魔法光环舞台 -->
+            <div class="hero-magic-ring" aria-hidden="true"></div>
+
+            <!-- 右脚边紧挨光环：小书 + 紫色爱心小掌机（点击同样可打开游戏封面） -->
+            <button
+              type="button"
+              id="hero-mini-console-btn"
+              class="hero-mini-console-btn"
+              data-cursor="pointer"
+              aria-label="点击小掌机打开叶敏的个人小游戏封面"
+            >
+              <img src="sprites/hero-books-console.png" alt="像素小书与爱心小掌机" class="hero-books-console-img" />
+            </button>
+          </div>
+
+          <div class="hero-letters hero-letters-right" aria-hidden="true">
+            <span class="hero-char-mask">
+              <img src="sprites/hero-mi.png" alt="" class="hero-word-img hero-mi-img" style="--i:1" />
+            </span>
+          </div>
+        </div>
+
+        <!-- 舞台左右两翼：运动包（左）与年糕猫（右） -->
+        <div class="hero-props-dock" id="hero-props-dock">
+          <!-- 左侧：浅绿色运动包与五项运动装备 -->
+          <div class="gym-zone" id="gym-zone">
+            <button
+              type="button"
+              id="gym-bag-btn"
+              class="gym-bag-btn"
+              data-cursor="pointer"
+              aria-expanded="false"
+              aria-controls="gym-gear-tray"
+              aria-label="浅绿色运动包，点击展开或收起五项运动装备"
+            >
+              <img src="sprites/sport-bag.png" alt="浅绿色像素运动包" class="gym-bag-img" />
+            </button>
+
+            <!-- 无框无标签：装备从包口抛物线掉落散落一地；手机端自动按两排落定在包下方 -->
+            <div class="gym-gear-tray" id="gym-gear-tray" aria-label="运动装备">
+              <div class="gear-row gear-row-top">
+                <div class="gear-piece piece-tennis-racket">
+                  <img src="sprites/sport-tennis-racket.png" alt="网球拍" class="gear-sprite" />
+                </div>
+                <div class="gear-piece piece-tennis-ball">
+                  <img src="sprites/sport-tennis-ball.png" alt="网球" class="gear-sprite" />
+                </div>
+                <div class="gear-piece piece-badminton-racket">
+                  <img src="sprites/sport-badminton-racket.png" alt="羽毛球拍" class="gear-sprite" />
+                </div>
+                <div class="gear-piece piece-shuttlecock">
+                  <img src="sprites/sport-shuttlecock.png" alt="羽毛球" class="gear-sprite" />
+                </div>
+              </div>
+              <div class="gear-row gear-row-bottom">
+                <div class="gear-piece piece-goggles">
+                  <img src="sprites/sport-goggles.png" alt="泳镜" class="gear-sprite" />
+                </div>
+                <div class="gear-piece piece-dumbbell">
+                  <img src="sprites/sport-dumbbell.png" alt="哑铃" class="gear-sprite" />
+                </div>
+                <div class="gear-piece piece-climbing">
+                  <img src="sprites/sport-climbing-shoe.png" alt="攀岩鞋" class="gear-sprite" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右侧：灰白猫年糕（独立可点击区域） -->
+          <div class="cat-zone" id="cat-zone">
+            <div class="speech-bubble cat-bubble" id="cat-bubble" role="status" aria-live="polite" hidden>
+              你好我是年糕，我今年四岁啦
+            </div>
+
+            <button
+              type="button"
+              id="niangao-btn"
+              class="niangao-btn"
+              data-cursor="pointer"
+              aria-label="灰白猫年糕正在蜷睡，点击唤醒年糕"
+            >
+              <span class="cat-frames">
+                <img src="sprites/cat-sleep.png" alt="蜷睡的灰白猫年糕" class="cat-img is-active" data-frame="sleep" />
+                <img src="sprites/cat-awake.png" alt="刚睡醒眯眼的年糕" class="cat-img" data-frame="awake" />
+                <img src="sprites/cat-yawn.png" alt="正在打哈欠的年糕" class="cat-img" data-frame="yawn" />
+                <img src="sprites/cat-knead-1.png" alt="左爪踩奶的年糕" class="cat-img" data-frame="knead1" />
+                <img src="sprites/cat-knead-2.png" alt="右爪踩奶的年糕" class="cat-img" data-frame="knead2" />
+              </span>
+              <span class="cat-zzz" id="cat-zzz" aria-hidden="true">z Z</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 底部常驻主介绍与身份小字 + 纯双箭头向下入口 -->
+        <div class="hero-meta" id="hero-meta">
+          <h1 class="sr-only">YAMI 叶敏个人网站</h1>
+          <div class="hero-tagline-row">
+            <span class="tagline-line" aria-hidden="true"></span>
+            <span class="tagline-star" aria-hidden="true">✦</span>
+            <p class="hero-tagline">我做用户增长，也做小游戏。</p>
+            <span class="tagline-star" aria-hidden="true">✦</span>
+            <span class="tagline-line tagline-line-r" aria-hidden="true"></span>
+          </div>
+          <p class="hero-identity">叶敏 · 北邮硕士 · 2027 届</p>
+          <a href="#experience" id="btn-see-experience" class="hero-scroll-chevrons" data-cursor="pointer" aria-label="向下查看实习经历">
+            <svg width="24" height="22" viewBox="0 0 24 22" fill="none" aria-hidden="true">
+              <path d="M4 4L12 11L20 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" />
+              <path d="M4 12L12 19L20 12" stroke="#c3a4ff" stroke-width="2.5" stroke-linecap="square" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 首页隐藏掌机弹层 ==================== -->
+    <div
+      id="hero-handheld-modal"
+      class="handheld-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="hero-handheld-title"
+      hidden
+    >
+      <div class="handheld-backdrop" id="hero-handheld-backdrop"></div>
+      <div class="handheld-dialog" id="hero-handheld-dialog" tabindex="-1">
+        <div class="handheld-dialog-head">
+          <span id="hero-handheld-title" class="pixel-badge">YAMI’S MINI GAME · 脑子滚、僵尸追</span>
+          <button
+            type="button"
+            id="hero-handheld-close"
+            class="pixel-close-btn"
+            data-cursor="pointer"
+            aria-label="收起掌机"
+          >
+            收起掌机 <span class="kbd-hint">ESC</span>
+          </button>
+        </div>
+
+        <div class="handheld-device hero-handheld-device" id="hero-handheld-device">
+          <img src="sprites/prop-handheld.png" alt="复古像素横向掌机" class="handheld-shell" />
+          <div class="handheld-screen is-on" id="hero-handheld-screen">
+            <img src="sprites/game-brain.png" alt="脑子滚、僵尸追个人小游戏封面" class="handheld-screen-art" />
+            <div class="screen-scanlines" aria-hidden="true"></div>
+            <div class="screen-overlay-bar">
+              <span class="screen-game-name">脑子滚、僵尸追</span>
+              <span class="screen-prompt-pill" id="hero-prompt-pill">按 A 开玩</span>
+            </div>
+          </div>
+          <!-- 叠加在掌机右侧金色按键上的可点击/可聚焦 A 键 -->
+          <button
+            type="button"
+            id="hero-handheld-btn-a"
+            class="handheld-a-hotspot"
+            data-cursor="pointer"
+            aria-label="按 A 开玩：在新标签页打开脑子滚、僵尸追小游戏"
+          >
+            <span class="a-label">A</span>
+          </button>
+        </div>
+
+        <p class="handheld-helper" id="hero-handheld-helper">
+          点击掌机金色 <strong>A</strong> 键，或按键盘 <kbd>A</kbd> 在新标签页开玩；按 <kbd>Esc</kbd> 收起掌机。
+        </p>
+      </div>
+    </div>
+
+    <!-- ==================== 2. 上滑覆盖的暖白像素卡票幕布 ==================== -->
+    <div class="ticket-sheet" id="ticket-sheet">
+      <!-- 卡票顶部呼吸区：像素锯齿撕口边 + 像素小路 + 轻量像素云与路标 -->
+      <div class="ticket-intro" aria-hidden="true">
+        <div class="ticket-road-peek">
+          <div class="pixel-road-strip"></div>
+        </div>
+        <div class="ticket-stub-bar">
+          <span class="ticket-meta-left">ROUTE · YAMI 2027</span>
+          <span class="ticket-dash-line"></span>
+          <span class="ticket-meta-right">05 STOPS · GROWTH &amp; GAMES</span>
+        </div>
+        <div class="ticket-scenery forest-stage" id="forest-stage">
+          <!-- 远景：像素云朵 + 柔和雾绿远树轮廓 -->
+          <svg class="pixel-cloud pixel-cloud-1" viewBox="0 0 64 28" width="84" height="36" shape-rendering="crispEdges">
+            <path fill="#ffffff" d="M16 12h8v-4h16v4h8v4h8v8H8v-8h8z"/>
+            <path fill="#8e897e" d="M24 4h16v3H24zm-8 3h8v3h-8zm24 0h8v3h-8zm-32 3h8v4H8zm40 0h8v4h-8zM5 14h3v8H5zm51 0h3v8h-3zM8 22h48v3H8z"/>
+          </svg>
+          <svg class="pixel-cloud pixel-cloud-2" viewBox="0 0 48 24" width="66" height="32" shape-rendering="crispEdges">
+            <path fill="#ffffff" d="M12 10h6V6h12v4h6v4h6v6H6v-6h6z"/>
+            <path fill="#8e897e" d="M18 4h12v3H18zm-6 3h6v3h-6zm18 0h6v3h-6zm-24 3h6v4H6zm30 0h6v4h-6zM3 14h3v6H3zm39 0h3v6h-3zM6 20h36v3H6z"/>
+          </svg>
+          <div class="forest-bg-hills"></div>
+
+          <!-- 奔跑时的像素尘土容器 -->
+          <div class="forest-dust-layer" id="forest-dust-layer"></div>
+
+          <!-- 中景真实遮挡掩体：3 棵像素大树 + 3 丛像素草丛（层级在躲藏的小白兔前面） -->
+          <div class="forest-shelter shelter-tree" data-shelter="tree-1" style="left: 9%;">
+            <svg viewBox="0 0 40 52" width="76" height="98" shape-rendering="crispEdges">
+              <path fill="#2e2522" d="M16 32h8v20h-8z"/>
+              <path fill="#7a5238" d="M18 32h4v18h-4z"/>
+              <path fill="#96694a" d="M18 32h2v16h-2z"/>
+              <path fill="#2e2522" d="M12 2h16v2h4v4h4v6h2v12h-2v6h-4v2H8v-2H4v-6H2V14h2V8h4V4h4z"/>
+              <path fill="#5f8459" d="M12 4h16v2h4v4h4v16h-4v4H8v-4H4V10h4V6h4z"/>
+              <path fill="#7ea374" d="M12 4h14v2h4v4h2v12h-4v4H10v-4H6V10h4V6h2z"/>
+              <path fill="#a3c295" d="M14 6h10v2h4v6h-4v2H12v-4H8V8h6z"/>
+            </svg>
+          </div>
+
+          <div class="forest-shelter shelter-bush" data-shelter="bush-1" style="left: 24%;">
+            <svg viewBox="0 0 36 22" width="64" height="40" shape-rendering="crispEdges">
+              <path fill="#2e2522" d="M10 2h16v2h4v4h4v4h2v8H0v-8h2V8h4V4h4z"/>
+              <path fill="#5f8459" d="M10 4h16v2h4v4h4v8H2v-8h4V6h4z"/>
+              <path fill="#84a978" d="M10 4h14v2h4v4h2v4H6v-4h2V6h2z"/>
+              <path fill="#a9c89b" d="M12 6h8v2h4v2H10V8h2z"/>
+              <rect x="9" y="12" width="3" height="3" fill="#e87a7a"/>
+              <rect x="23" y="10" width="3" height="3" fill="#f5c352"/>
+            </svg>
+          </div>
+
+          <div class="forest-shelter shelter-tree" data-shelter="tree-2" style="left: 42%;">
+            <svg viewBox="0 0 40 52" width="82" height="106" shape-rendering="crispEdges">
+              <path fill="#2e2522" d="M16 32h8v20h-8z"/>
+              <path fill="#7a5238" d="M18 32h4v18h-4z"/>
+              <path fill="#96694a" d="M18 32h2v16h-2z"/>
+              <path fill="#2e2522" d="M12 2h16v2h4v4h4v6h2v12h-2v6h-4v2H8v-2H4v-6H2V14h2V8h4V4h4z"/>
+              <path fill="#567a52" d="M12 4h16v2h4v4h4v16h-4v4H8v-4H4V10h4V6h4z"/>
+              <path fill="#749a6b" d="M12 4h14v2h4v4h2v12h-4v4H10v-4H6V10h4V6h2z"/>
+              <path fill="#99bc8c" d="M14 6h10v2h4v6h-4v2H12v-4H8V8h6z"/>
+            </svg>
+          </div>
+
+          <div class="forest-shelter shelter-bush" data-shelter="bush-2" style="left: 60%;">
+            <svg viewBox="0 0 36 22" width="66" height="42" shape-rendering="crispEdges">
+              <path fill="#2e2522" d="M10 2h16v2h4v4h4v4h2v8H0v-8h2V8h4V4h4z"/>
+              <path fill="#5f8459" d="M10 4h16v2h4v4h4v8H2v-8h4V6h4z"/>
+              <path fill="#84a978" d="M10 4h14v2h4v4h2v4H6v-4h2V6h2z"/>
+              <path fill="#a9c89b" d="M12 6h8v2h4v2H10V8h2z"/>
+              <rect x="13" y="11" width="3" height="3" fill="#c3a4ff"/>
+              <rect x="25" y="13" width="3" height="3" fill="#f5c352"/>
+            </svg>
+          </div>
+
+          <div class="forest-shelter shelter-tree" data-shelter="tree-3" style="left: 77%;">
+            <svg viewBox="0 0 40 52" width="74" height="96" shape-rendering="crispEdges">
+              <path fill="#2e2522" d="M16 32h8v20h-8z"/>
+              <path fill="#7a5238" d="M18 32h4v18h-4z"/>
+              <path fill="#96694a" d="M18 32h2v16h-2z"/>
+              <path fill="#2e2522" d="M12 2h16v2h4v4h4v6h2v12h-2v6h-4v2H8v-2H4v-6H2V14h2V8h4V4h4z"/>
+              <path fill="#5f8459" d="M12 4h16v2h4v4h4v16h-4v4H8v-4H4V10h4V6h4z"/>
+              <path fill="#7ea374" d="M12 4h14v2h4v4h2v12h-4v4H10v-4H6V10h4V6h2z"/>
+              <path fill="#a3c295" d="M14 6h10v2h4v6h-4v2H12v-4H8V8h6z"/>
+            </svg>
+          </div>
+
+          <div class="forest-shelter shelter-bush" data-shelter="bush-3" style="left: 91%;">
+            <svg viewBox="0 0 36 22" width="60" height="38" shape-rendering="crispEdges">
+              <path fill="#2e2522" d="M10 2h16v2h4v4h4v4h2v8H0v-8h2V8h4V4h4z"/>
+              <path fill="#5f8459" d="M10 4h16v2h4v4h4v8H2v-8h4V6h4z"/>
+              <path fill="#84a978" d="M10 4h14v2h4v4h2v4H6v-4h2V6h2z"/>
+              <path fill="#a9c89b" d="M12 6h8v2h4v2H10V8h2z"/>
+              <rect x="11" y="13" width="3" height="3" fill="#e87a7a"/>
+            </svg>
+          </div>
+
+          <!-- 1 只奶油小白兔（躲藏时层级切到树/草丛背后，只露出抖动的长耳朵） -->
+          <div class="forest-rabbit" id="forest-rabbit">
+            <div class="rabbit-body-wrap" id="rabbit-body-wrap">
+              <svg class="rabbit-svg" viewBox="0 0 24 24" width="42" height="42" shape-rendering="crispEdges">
+                <!-- 长耳朵（带轻微抖动） -->
+                <g class="rabbit-ears">
+                  <path fill="#2e2522" d="M11 0h4v9h-4zm5 1h4v8h-4z"/>
+                  <path fill="#fffaf0" d="M12 1h2v8h-2zm5 1h2v7h-2z"/>
+                  <path fill="#f5b8c6" d="M13 3h1v4h-1zm5 2h1v3h-1z"/>
+                </g>
+                <!-- 圆滚滚奶油身体与尾巴 -->
+                <path fill="#2e2522" d="M2 14h3v4H2zm3-3h5V9h9v2h2v6h-2v3H7v-2H5v-5z"/>
+                <path fill="#fffaf0" d="M3 15h2v2H3zm3-3h5v-2h7v2h2v5h-2v2H8v-2H6v-5z"/>
+                <path fill="#f5ebd6" d="M7 16h10v2H7z"/>
+                <!-- 眼睛与粉嫩小腮红 -->
+                <rect x="16" y="12" width="2" height="2" fill="#2e2522"/>
+                <rect x="15" y="14" width="2" height="1" fill="#f5b8c6"/>
+                <!-- 小短脚 -->
+                <rect x="8" y="19" width="3" height="2" fill="#2e2522"/>
+                <rect x="14" y="19" width="3" height="2" fill="#2e2522"/>
+                <rect x="9" y="19" width="2" height="1" fill="#fffaf0"/>
+                <rect x="15" y="19" width="2" height="1" fill="#fffaf0"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 路边像素小花（鼠标划过时轻晃） -->
+          <div class="forest-flowers">
+            <svg class="forest-flower" style="left: 16%;" viewBox="0 0 12 16" width="16" height="21" shape-rendering="crispEdges">
+              <rect x="5" y="8" width="2" height="8" fill="#6f9668"/>
+              <rect x="3" y="11" width="2" height="2" fill="#84a978"/>
+              <path fill="#f7d154" d="M4 2h4v2h2v4H8v2H4V8H2V4h2z"/>
+              <rect x="5" y="5" width="2" height="2" fill="#e38b29"/>
+            </svg>
+            <svg class="forest-flower" style="left: 33%;" viewBox="0 0 12 16" width="15" height="20" shape-rendering="crispEdges">
+              <rect x="5" y="8" width="2" height="8" fill="#6f9668"/>
+              <rect x="7" y="11" width="2" height="2" fill="#84a978"/>
+              <path fill="#f4b6c2" d="M4 2h4v2h2v4H8v2H4V8H2V4h2z"/>
+              <rect x="5" y="5" width="2" height="2" fill="#fff2a6"/>
+            </svg>
+            <svg class="forest-flower" style="left: 51%;" viewBox="0 0 12 16" width="16" height="21" shape-rendering="crispEdges">
+              <rect x="5" y="8" width="2" height="8" fill="#6f9668"/>
+              <path fill="#c3a4ff" d="M4 2h4v2h2v4H8v2H4V8H2V4h2z"/>
+              <rect x="5" y="5" width="2" height="2" fill="#fffaf0"/>
+            </svg>
+            <svg class="forest-flower" style="left: 68%;" viewBox="0 0 12 16" width="15" height="20" shape-rendering="crispEdges">
+              <rect x="5" y="8" width="2" height="8" fill="#6f9668"/>
+              <rect x="3" y="12" width="2" height="2" fill="#84a978"/>
+              <path fill="#f7d154" d="M4 2h4v2h2v4H8v2H4V8H2V4h2z"/>
+              <rect x="5" y="5" width="2" height="2" fill="#e38b29"/>
+            </svg>
+            <svg class="forest-flower" style="left: 84%;" viewBox="0 0 12 16" width="16" height="21" shape-rendering="crispEdges">
+              <rect x="5" y="8" width="2" height="8" fill="#6f9668"/>
+              <rect x="7" y="11" width="2" height="2" fill="#84a978"/>
+              <path fill="#f4b6c2" d="M4 2h4v2h2v4H8v2H4V8H2V4h2z"/>
+              <rect x="5" y="5" width="2" height="2" fill="#fff2a6"/>
+            </svg>
+          </div>
+
+          <!-- 森林底部像素小路 -->
+          <div class="ticket-road-stage">
+            <div class="ticket-main-road"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 实习经历：OLIVERA 风格 3D 透视滚筒展柜（桌面上下滚筒 · 手机左右轮播） -->
+      <section id="experience" class="light-world experience-section" aria-label="实习经历">
+        <div class="olivera-layout">
+          <!-- 左侧固定信息区（桌面左栏 · 手机顶部） -->
+          <div class="olivera-info-col">
+            <div class="olivera-copy-panel" id="olivera-copy-panel" aria-live="polite">
+              <span class="olivera-eyebrow" id="olivera-eyebrow">01 · KUAISHOU</span>
+              <h2 class="olivera-company" id="olivera-company">快手</h2>
+              <p class="olivera-role" id="olivera-role">内容策略运营（王者荣耀）</p>
+              <p class="olivera-desc" id="olivera-desc">
+                我在快手做王者荣耀创作者运营，通过投稿激励和作者召回，鼓励创作者持续产出好作品，让游戏内容社区更活跃。
+              </p>
+            </div>
+
+            <!-- 像素 Yami 轻巧陪伴 + 桌面端 ↓ ↑ 01 / 03 圆形控件 -->
+            <div class="olivera-bottom-bar">
+              <div class="olivera-controls olivera-controls-desktop" role="group" aria-label="切换实习站点">
+                <button
+                  type="button"
+                  class="olivera-arrow-btn is-primary"
+                  id="exp-next-btn"
+                  data-cursor="pointer"
+                  aria-label="下一段实习经历"
+                >
+                  <span aria-hidden="true">↓</span>
+                </button>
+                <button
+                  type="button"
+                  class="olivera-arrow-btn"
+                  id="exp-prev-btn"
+                  data-cursor="pointer"
+                  aria-label="上一段实习经历"
+                >
+                  <span aria-hidden="true">↑</span>
+                </button>
+                <span class="olivera-counter" id="olivera-counter">
+                  <strong>01</strong> <span class="counter-sep">/ 05</span>
+                </span>
+              </div>
+
+              <!-- 桌宠 Yami 的初始归位锚点（实际可拖拽角色悬浮在整张卡票顶层） -->
+              <div class="olivera-mini-yami-anchor" id="sticky-character-box" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          <!-- 右侧 3D 透视滚筒展柜（正中聚焦当前站，上下/左右各露出一截相邻卡片） -->
+          <div class="olivera-stage" id="olivera-stage">
+            <div class="olivera-track" id="olivera-track">
+              <!-- 第 1 站：快手 -->
+              <article
+                class="station-card showcase-slide slide-kuaishou"
+                id="station-kuaishou"
+                data-idx="0"
+                data-pos="0"
+                data-station="kuaishou"
+                data-eyebrow="01 · KUAISHOU"
+                data-company="快手"
+                data-role="内容策略运营（王者荣耀）"
+                data-desc="我在快手做王者荣耀创作者运营，通过投稿激励和作者召回，鼓励创作者持续产出好作品，让游戏内容社区更活跃。"
+              >
+                <div class="showcase-corner-meta" aria-hidden="true">
+                  <span>01 / KUAISHOU</span>
+                  <span>CREATOR GROWTH</span>
+                </div>
+                <div class="station-prop-col">
+                  <button
+                    type="button"
+                    class="prop-stage prop-kuaishou"
+                    id="prop-kuaishou"
+                    data-cursor="pointer"
+                    aria-label="快手王者荣耀剪辑手机，点击重播剪辑与发布动画"
+                  >
+                    <span class="phone-wrap">
+                      <img src="sprites/prop-phone.png" alt="像素风手机游戏剪辑界面" class="prop-img phone-img" />
+                      <span class="phone-timeline-track" aria-hidden="true">
+                        <span class="phone-playhead"></span>
+                      </span>
+                      <span class="phone-publish-glow" aria-hidden="true"></span>
+                    </span>
+                    <span class="replay-hint">点击重播</span>
+                  </button>
+                </div>
+              </article>
+
+              <!-- 第 2 站：滴滴国际 -->
+              <article
+                class="station-card showcase-slide slide-didi"
+                id="station-didi"
+                data-idx="1"
+                data-pos="1"
+                data-station="didi"
+                data-eyebrow="02 · DIDI GLOBAL"
+                data-company="滴滴国际"
+                data-role="策略运营"
+                data-desc="我做墨西哥外卖用户增长，研究优惠券发给谁、什么时候发，能带来更多订单。"
+              >
+                <div class="showcase-corner-meta" aria-hidden="true">
+                  <span>02 / DIDI FOOD MX</span>
+                  <span>USER GROWTH</span>
+                </div>
+                <div class="station-prop-col">
+                  <button
+                    type="button"
+                    class="prop-stage prop-didi"
+                    id="prop-didi"
+                    data-cursor="pointer"
+                    aria-label="滴滴墨西哥外卖袋与优惠券，点击重播优惠券飘落动画"
+                  >
+                    <span class="didi-wrap">
+                      <img src="sprites/prop-bag-food.png" alt="像素风热食外卖纸袋" class="prop-img didi-bag-img" />
+                      <img src="sprites/prop-coupon.png" alt="复古像素橙色外卖优惠券" class="prop-img didi-coupon-img" />
+                    </span>
+                    <span class="replay-hint">点击重播</span>
+                  </button>
+                </div>
+              </article>
+
+              <!-- 第 3 站：AviaGames -->
+              <article
+                class="station-card showcase-slide slide-avia"
+                id="station-avia"
+                data-idx="2"
+                data-pos="-1"
+                data-station="avia"
+                data-eyebrow="03 · AVIAGAMES"
+                data-company="AviaGames"
+                data-role="中台产品经理（用户增长）"
+                data-desc="我做美国手游用户增长，设计试玩和分享玩法吸引新玩家，也分析老玩家回归后的活跃表现，帮助团队优化召回策略。"
+              >
+                <div class="showcase-corner-meta" aria-hidden="true">
+                  <span>03 / AVIAGAMES</span>
+                  <span>GAME GROWTH PM</span>
+                </div>
+                <div class="station-prop-col avia-prop-col">
+                  <div class="avia-console-group" id="avia-console-group" tabindex="-1">
+                    <div class="avia-handheld-stage" id="avia-handheld-stage">
+                      <div class="handheld-device avia-handheld-device">
+                        <img src="sprites/prop-handheld.png" alt="Avia 游戏掌机" class="handheld-shell" />
+
+                        <button
+                          type="button"
+                          id="avia-screen-btn"
+                          class="handheld-screen avia-screen-btn"
+                          data-cursor="pointer"
+                          aria-label="Avia 掌机屏幕，点击重播亮屏动画"
+                        >
+                          <img src="sprites/game-cards.png" alt="纸牌挑战游戏画面" class="handheld-screen-art avia-art-cards" />
+                          <img src="sprites/game-brain.png" alt="Yami 的个人游戏封面" class="handheld-screen-art avia-art-brain" />
+                          <span class="screen-boot-flash" aria-hidden="true"></span>
+                          <span class="screen-static-noise" aria-hidden="true"></span>
+                          <span class="screen-scanlines" aria-hidden="true"></span>
+                          <span class="screen-overlay-bar avia-overlay-cards">
+                            <span class="screen-game-name">纸牌挑战</span>
+                          </span>
+                          <span class="screen-overlay-bar avia-overlay-brain">
+                            <span class="screen-game-name">Yami 的个人游戏</span>
+                            <span class="screen-prompt-pill">按 A 开玩</span>
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          id="avia-btn-a"
+                          class="handheld-a-hotspot avia-a-hotspot"
+                          data-cursor="pointer"
+                          aria-label="按 A 开玩：在新标签页打开 Yami 的个人游戏"
+                          disabled
+                          tabindex="-1"
+                        >
+                          <span class="a-label">A</span>
+                        </button>
+                      </div>
+
+                      <div class="avia-controls-row">
+                        <button
+                          type="button"
+                          id="avia-channel-btn"
+                          class="channel-switch-btn"
+                          data-cursor="pointer"
+                          aria-pressed="false"
+                        >
+                          <span class="channel-dot" aria-hidden="true"></span>
+                          <span id="avia-channel-label">换台</span>
+                        </button>
+                        <span class="avia-hint" id="avia-hint">点屏幕重播 · 点换台看彩蛋</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- 第 4 站：三创赛国一（暖白烫金网格 + 立体裱框脱敏证书） -->
+              <article
+                class="station-card showcase-slide slide-sanchuang"
+                id="station-sanchuang"
+                data-idx="3"
+                data-pos="hidden"
+                data-station="sanchuang"
+                data-eyebrow="04 · TOYMATRIX"
+                data-company="三创赛国一"
+                data-role="队长 · 玩具特工队（2026 全国总决赛一等奖）"
+                data-desc="带队打造面向中小玩具厂出海的 AI 智能运营平台 ToyMatrix，打通机会识别、品牌内容、合规检查与数字化交付，帮澄海、义乌产业带解决「制造强、运营弱」的痛点。"
+              >
+                <div class="showcase-corner-meta" aria-hidden="true">
+                  <span>04 / NATIONAL FIRST PRIZE</span>
+                  <span>AI EXPORT OS</span>
+                </div>
+                <div class="station-prop-col">
+                  <button
+                    type="button"
+                    class="cert-frame-btn"
+                    id="cert-preview-btn"
+                    data-cursor="pointer"
+                    aria-label="点击放大查看三创赛全国总决赛一等奖证书"
+                  >
+                    <span class="cert-mat">
+                      <img src="sprites/cert-sanchuang.jpg" alt="第十六届全国大学生电子商务三创赛全国总决赛一等奖证书（已脱敏）" class="cert-thumb-img" loading="lazy" />
+                      <span class="cert-sheen" aria-hidden="true"></span>
+                    </span>
+                    <span class="replay-hint">点击放大查看</span>
+                  </button>
+                </div>
+              </article>
+
+              <!-- 第 5 站：猫咪美照主理人（35mm 胶片幻灯片横向景深画廊 · 共 18 张） -->
+              <article
+                class="station-card showcase-slide slide-cats"
+                id="station-cats"
+                data-idx="4"
+                data-pos="-1"
+                data-station="cats"
+                data-eyebrow="05 · CAT ARCHIVE"
+                data-company="猫咪美照主理人"
+                data-role="35mm 吸猫档案馆 · 18 帧"
+                data-desc="人生真是喵᳐᳐  喵᳐᳐  又咪᳐᳐  咪᳐᳐ 呀੭"
+              >
+                <div class="showcase-corner-meta" aria-hidden="true">
+                  <span>05 / CAT ARCHIVE</span>
+                  <span id="cat-deck-meta">18 FRAMES · DRAG ⇄</span>
+                </div>
+                <div class="station-prop-col">
+                  <div class="cat-gallery-wrap" id="cat-gallery-wrap" data-frame="slide">
+                    <div class="cat-coverflow-view" id="cat-coverflow-view" data-cursor="pointer" aria-label="猫咪横向景深画廊，可左右拖拽、点两侧切换或点正中放大查看">
+                      <div class="cat-cf-stage" id="cat-cf-stage">
+                        <div class="cat-cf-card" data-slot="-2"><span class="cat-cf-photo"><img src="cats/cat-17.jpg" alt="" draggable="false" loading="lazy" /></span><span class="cat-cf-stamp" aria-hidden="true">#17</span></div>
+                        <div class="cat-cf-card" data-slot="-1"><span class="cat-cf-photo"><img src="cats/cat-18.jpg" alt="" draggable="false" loading="lazy" /></span><span class="cat-cf-stamp" aria-hidden="true">#18</span></div>
+                        <div class="cat-cf-card" data-slot="0"><span class="cat-cf-photo"><img src="cats/cat-01.jpg" alt="Yami 收集的猫咪美照第 1 张" draggable="false" loading="lazy" /></span><span class="cat-cf-stamp" aria-hidden="true">#01</span></div>
+                        <div class="cat-cf-card" data-slot="1"><span class="cat-cf-photo"><img src="cats/cat-02.jpg" alt="" draggable="false" loading="lazy" /></span><span class="cat-cf-stamp" aria-hidden="true">#02</span></div>
+                        <div class="cat-cf-card" data-slot="2"><span class="cat-cf-photo"><img src="cats/cat-03.jpg" alt="" draggable="false" loading="lazy" /></span><span class="cat-cf-stamp" aria-hidden="true">#03</span></div>
+                      </div>
+                      <div class="cat-cf-nav">
+                        <button type="button" class="cat-cf-arrow" id="cat-cf-prev" data-cursor="pointer" aria-label="上一张猫咪美照">←</button>
+                        <span class="cat-cf-counter" id="cat-cf-counter">#01 / 18</span>
+                        <button type="button" class="cat-cf-arrow" id="cat-cf-next" data-cursor="pointer" aria-label="下一张猫咪美照">→</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- 手机端底部 ← 01 / 05 → 圆形控件（复刻图一布局） -->
+          <div class="olivera-controls olivera-controls-mobile" role="group" aria-label="左右切换经历站点">
+            <button
+              type="button"
+              class="olivera-arrow-btn"
+              id="exp-prev-btn-m"
+              data-cursor="pointer"
+              aria-label="上一段经历"
+            >
+              <span aria-hidden="true">←</span>
+            </button>
+            <span class="olivera-counter" id="olivera-counter-m">
+              <strong>01</strong> <span class="counter-sep">/ 05</span>
+            </span>
+            <button
+              type="button"
+              class="olivera-arrow-btn is-primary"
+              id="exp-next-btn-m"
+              data-cursor="pointer"
+              aria-label="下一段实习经历"
+            >
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 可在整张暖白卡票内自由拖拽的像素桌宠 Yami（含 5 套专属新姿势） -->
+      <div
+        class="yami-pet"
+        id="yami-pet"
+        data-pose="idle"
+        data-cursor="pointer"
+        role="button"
+        tabindex="0"
+        aria-label="可拖拽的像素 Yami，按住可拖到展柜边沿坐下或拖进森林和展柜触发彩蛋"
+      >
+        <div class="yami-pet-bubble" id="yami-pet-bubble" role="status" aria-live="polite" hidden></div>
+        <div class="yami-pet-body" id="yami-pet-body">
+          <img src="sprites/yami-idle.png" alt="叶敏像素桌宠站姿" class="pet-sprite" data-pose="idle" draggable="false" />
+          <img src="sprites/yami-smile.png" alt="" class="pet-sprite" data-pose="smile" draggable="false" aria-hidden="true" />
+          <img src="sprites/yami-drag.png" alt="" class="pet-sprite" data-pose="drag" draggable="false" aria-hidden="true" />
+          <img src="sprites/yami-sit-edge.png" alt="" class="pet-sprite" data-pose="sit-edge" draggable="false" aria-hidden="true" />
+          <img src="sprites/yami-sit-floor.png" alt="" class="pet-sprite" data-pose="sit-floor" draggable="false" aria-hidden="true" />
+          <img src="sprites/yami-dizzy.png" alt="" class="pet-sprite" data-pose="dizzy" draggable="false" aria-hidden="true" />
+          <img src="sprites/yami-happy.png" alt="" class="pet-sprite" data-pose="happy" draggable="false" aria-hidden="true" />
+        </div>
+        <span class="yami-pet-shadow" aria-hidden="true"></span>
+      </div>
+
+      <!-- 卡票底部收尾区：虚线眉标 + 像素小路 + 底部像素锯齿撕口 -->
+      <div class="ticket-outro" aria-hidden="true">
+        <div class="ticket-stub-bar ticket-stub-bottom">
+          <span class="ticket-meta-left">END OF ROUTE</span>
+          <span class="ticket-dash-line"></span>
+          <span class="ticket-meta-right">THANK YOU FOR VISITING</span>
+        </div>
+        <div class="ticket-road-outro">
+          <div class="pixel-road-strip"></div>
+        </div>
+      </div>
+    </div><!-- /.ticket-sheet -->
+  </main>
+
+  <!-- ==================== 3. 魔法夜空联系方式页尾 ==================== -->
+  <footer id="contact" class="site-footer" aria-label="联系方式">
+    <canvas id="footer-ripple-canvas" class="ripple-canvas" aria-hidden="true"></canvas>
+
+    <!-- 夜空星月与云朵装饰（与首屏呼应） -->
+    <div class="footer-sky-decor" aria-hidden="true">
+      <img src="sprites/hero-moon.png" alt="" class="footer-moon" />
+      <img src="sprites/hero-cloud-sm.png" alt="" class="footer-cloud-sm" />
+      <span class="sky-sparkle fsp-1">✦</span>
+      <span class="sky-sparkle fsp-2">✦</span>
+    </div>
+
+    <div class="footer-inner">
+      <div class="footer-display-wrap">
+        <h2 class="sr-only">LET’S MAKE SOMETHING FUN.</h2>
+        <!-- 两行大字随滚动进度从画面左右外侧对向滑入合体 -->
+        <div class="footer-headline-split" aria-hidden="true">
+          <img src="sprites/footer-line-1.png" alt="" class="footer-headline-line footer-line-top" />
+          <img src="sprites/footer-line-2.png" alt="" class="footer-headline-line footer-line-bottom" />
+        </div>
+        <div class="footer-subtitle-row">
+          <span class="tagline-line" aria-hidden="true"></span>
+          <span class="tagline-star" aria-hidden="true">✦</span>
+          <p class="footer-subtitle">Open to growth, product, and playful ideas.</p>
+          <span class="tagline-star" aria-hidden="true">✦</span>
+          <span class="tagline-line tagline-line-r" aria-hidden="true"></span>
+        </div>
+
+        <!-- 条件触发彩蛋：逛完全站没点过游戏时才在页尾轻巧浮出 -->
+        <button
+          type="button"
+          id="footer-game-nudge"
+          class="footer-game-nudge"
+          data-cursor="pointer"
+          hidden
+        >
+          <img src="sprites/hero-books-console.png" alt="" class="nudge-console-icon" aria-hidden="true" />
+          <span>好像漏掉一个彩蛋？试试我做的小游戏</span>
+          <span class="nudge-arrow" aria-hidden="true">▸</span>
+        </button>
+      </div>
+
+      <!-- 三栏联系方式：邮箱（左·可选中/点按复制） · 微信二维码弹窗（中·带简历气泡） · 电话（右·可选中/点按复制） -->
+      <div class="footer-contact-row">
+        <div class="contact-block contact-email">
+          <span class="contact-label">EMAIL · 点击复制</span>
+          <p class="contact-value" id="contact-email-text" title="点击复制邮箱">18188987016@163.com</p>
+        </div>
+        <div class="contact-block contact-wechat">
+          <div class="wechat-resume-bubble" aria-hidden="true">
+            完整简历 PDF ？微信发你 <span class="bubble-heart">✦</span>
+          </div>
+          <span class="contact-label">WECHAT</span>
+          <button type="button" id="wechat-qr-btn" class="wechat-qr-btn" data-cursor="pointer" aria-label="打开叶敏微信二维码，获取完整简历 PDF">
+            <span class="wechat-dot" aria-hidden="true">✦</span>
+            <span>打个招呼</span>
+          </button>
+        </div>
+        <div class="contact-block contact-phone">
+          <span class="contact-label">PHONE · 点击复制</span>
+          <p class="contact-value" id="contact-phone-text" title="点击复制电话">18188987016</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 三创赛证书放大查看弹层 -->
+  <div
+    id="cert-modal"
+    class="cert-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-label="三创赛全国总决赛一等奖证书大图"
+    hidden
+  >
+    <div class="handheld-backdrop" id="cert-modal-backdrop"></div>
+    <div class="cert-modal-dialog">
+      <div class="handheld-dialog-head">
+        <span class="pixel-badge">TOYMATRIX · 全国总决赛一等奖</span>
+        <button
+          type="button"
+          id="cert-modal-close"
+          class="pixel-close-btn"
+          data-cursor="pointer"
+          aria-label="关闭证书预览"
+        >
+          关闭 <span class="kbd-hint">ESC</span>
+        </button>
+      </div>
+      <div class="cert-modal-frame">
+        <img src="sprites/cert-sanchuang.jpg" alt="第十六届全国大学生电子商务三创赛全国总决赛一等奖证书（已脱敏）" class="cert-modal-img" />
+      </div>
+    </div>
+  </div>
+
+  <!-- 微信二维码弹层 -->
+  <div
+    id="wechat-modal"
+    class="cert-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-label="叶敏微信二维码"
+    hidden
+  >
+    <div class="handheld-backdrop" id="wechat-modal-backdrop"></div>
+    <div class="wechat-modal-dialog">
+      <div class="handheld-dialog-head">
+        <span class="pixel-badge">WECHAT · 欢迎交流</span>
+        <button
+          type="button"
+          id="wechat-modal-close"
+          class="pixel-close-btn"
+          data-cursor="pointer"
+          aria-label="关闭微信二维码"
+        >
+          关闭 <span class="kbd-hint">ESC</span>
+        </button>
+      </div>
+      <div class="wechat-qr-card">
+        <img src="sprites/wechat-qr.jpg" alt="叶敏微信二维码" class="wechat-qr-img" />
+      </div>
+    </div>
+  </div>
+
+  <!-- 第 5 站正中猫咪美照高清放大弹层 -->
+  <div
+    id="cat-modal"
+    class="cert-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-label="猫咪美照高清大图"
+    hidden
+  >
+    <div class="handheld-backdrop" id="cat-modal-backdrop"></div>
+    <div class="cat-modal-dialog">
+      <div class="handheld-dialog-head">
+        <span class="pixel-badge" id="cat-modal-badge">35MM · #01 / 18</span>
+        <button
+          type="button"
+          id="cat-modal-close"
+          class="pixel-close-btn"
+          data-cursor="pointer"
+          aria-label="关闭猫咪大图"
+        >
+          关闭 <span class="kbd-hint">ESC</span>
+        </button>
+      </div>
+      <div class="cat-modal-slide-frame">
+        <img src="cats/cat-01.jpg" alt="猫咪美照高清大图" class="cat-modal-img" id="cat-modal-img" />
+      </div>
+    </div>
+  </div>
+
+  <!-- 未填游戏网址时的轻量提示条 -->
+  <div id="site-toast" class="site-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
