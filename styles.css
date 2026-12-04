@@ -3585,9 +3585,17 @@ body.is-pet-dragging .pixel-cursor {
     max-width: 92vw;
   }
 
-  /* 手机端卡票上半部森林区压缩至约 3:7（上三森林 · 下七经历） */
+  /* 手机端暖白卡票正好占满一整屏（100svh），上下不再同时露出黑边，且保持上三下七比例；PC 端不变 */
+  .ticket-sheet {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
   .ticket-intro {
-    padding: 8px 16px 4px;
+    width: 100%;
+    padding: 58px 16px 4px;
   }
 
   .ticket-road-peek {
@@ -3607,12 +3615,12 @@ body.is-pet-dragging .pixel-cursor {
   }
 
   .ticket-scenery.forest-stage {
-    height: 122px;
+    height: clamp(128px, 18svh, 162px);
     padding-bottom: 2px;
   }
 
   .forest-shelter {
-    transform: translateX(-50%) scale(0.74);
+    transform: translateX(-50%) scale(0.76);
   }
 
   .pixel-cloud {
@@ -3628,8 +3636,26 @@ body.is-pet-dragging .pixel-cursor {
     top: 12px;
   }
 
+  .experience-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8px 0 12px;
+  }
+
+  .olivera-layout {
+    width: 100%;
+    gap: clamp(12px, 2svh, 18px);
+  }
+
+  .olivera-stage {
+    height: clamp(276px, 36svh, 336px);
+  }
+
   .ticket-outro {
-    padding: 0 16px 12px;
+    width: 100%;
+    padding: 0 16px 14px;
   }
 }
 
