@@ -196,19 +196,23 @@ body.is-pet-dragging .pixel-cursor {
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0.04em;
-  opacity: 0.82;
+  padding: 4px 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  opacity: 0.78;
   transition: opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 
-.nav-link-pill {
-  padding: 4px 14px;
-  border: 1px solid rgba(224, 210, 255, 0.55);
-  border-radius: 999px;
+.nav-link.is-current {
+  border-color: rgba(224, 210, 255, 0.72);
+  background: rgba(195, 164, 255, 0.14);
   opacity: 1;
 }
 
-.site-nav.is-light .nav-link-pill {
-  border-color: rgba(22, 22, 26, 0.35);
+.site-nav.is-light .nav-link.is-current {
+  border-color: rgba(22, 22, 26, 0.45);
+  background: rgba(22, 22, 26, 0.06);
+  opacity: 1;
 }
 
 .nav-link:hover,
@@ -2224,24 +2228,44 @@ body.is-pet-dragging .pixel-cursor {
 /* 手机端严格复刻 OLIVERA 图一：上居中标题 · 中横向3D轮播 · 下 ← 01/03 → */
 @media (max-width: 960px) {
   .experience-section {
-    padding: 24px 0 40px;
+    padding: 12px 0 24px;
   }
 
   .olivera-layout {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 12px;
   }
 
   .olivera-info-col {
     min-height: auto;
     align-items: center;
     text-align: center;
-    padding: 0 20px;
-    gap: 10px;
+    padding: 0 18px;
+    gap: 6px;
   }
 
   .olivera-copy-panel {
     align-items: center;
+    gap: 5px;
+  }
+
+  .olivera-eyebrow {
+    font-size: 11px;
+  }
+
+  .olivera-company {
+    font-size: clamp(28px, 7.5vw, 36px);
+  }
+
+  .olivera-role {
+    font-size: 14px;
+    margin-top: 0;
+  }
+
+  .olivera-desc {
+    font-size: 13px;
+    line-height: 1.55;
+    margin-top: 2px;
   }
 
   .olivera-bottom-bar {
@@ -2251,20 +2275,79 @@ body.is-pet-dragging .pixel-cursor {
   .olivera-controls-mobile {
     display: flex;
     justify-content: center;
-    margin-top: 4px;
+    margin-top: 2px;
+  }
+
+  .olivera-arrow-btn {
+    width: 42px;
+    height: 42px;
+    font-size: 16px;
   }
 
   .olivera-stage {
-    height: 360px;
-    perspective: 760px;
+    height: 276px;
+    perspective: 720px;
   }
 
   .showcase-slide {
-    top: 8%;
-    height: 84%;
-    left: 12%;
-    right: 12%;
-    padding: 16px 14px;
+    top: 4%;
+    height: 92%;
+    left: 11%;
+    right: 11%;
+    padding: 12px 12px;
+    border-radius: 16px;
+  }
+
+  .showcase-corner-meta {
+    top: 10px;
+    left: 14px;
+    right: 14px;
+    font-size: 9px;
+  }
+
+  .showcase-slide .phone-wrap {
+    width: 96px;
+  }
+
+  .showcase-slide .didi-wrap {
+    width: 146px;
+    padding-top: 12px;
+  }
+
+  .showcase-slide .avia-console-group,
+  .showcase-slide .avia-handheld-device {
+    max-width: 244px;
+  }
+
+  .showcase-slide .avia-handheld-stage {
+    gap: 6px;
+  }
+
+  .showcase-slide .channel-switch-btn {
+    padding: 5px 12px;
+    font-size: 12px;
+  }
+
+  .showcase-slide .avia-hint {
+    font-size: 11px;
+  }
+
+  .showcase-slide .cert-thumb-img {
+    height: 162px;
+  }
+
+  .showcase-slide .cat-gallery-wrap {
+    padding-top: 8px;
+    gap: 6px;
+  }
+
+  .showcase-slide .cat-cf-stage {
+    height: 168px;
+  }
+
+  .showcase-slide .cat-cf-card {
+    width: 118px;
+    height: 152px;
   }
 
   .showcase-slide[data-pos="0"] {
@@ -2274,14 +2357,14 @@ body.is-pet-dragging .pixel-cursor {
   }
 
   .showcase-slide[data-pos="-1"] {
-    transform: translate3d(-106%, 0, -56px) rotateY(20deg) scale(0.94);
-    opacity: 0.88;
+    transform: translate3d(-106%, 0, -56px) rotateY(20deg) scale(0.92);
+    opacity: 0.86;
     filter: url(#olivera-chroma-blur);
   }
 
   .showcase-slide[data-pos="1"] {
-    transform: translate3d(106%, 0, -56px) rotateY(-20deg) scale(0.94);
-    opacity: 0.88;
+    transform: translate3d(106%, 0, -56px) rotateY(-20deg) scale(0.92);
+    opacity: 0.86;
     filter: url(#olivera-chroma-blur);
   }
 

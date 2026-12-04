@@ -537,6 +537,8 @@
      ========================================================================= */
   const ticketSheet = document.getElementById("ticket-sheet");
   const siteNav = document.getElementById("site-nav");
+  const navExpLink = document.getElementById("nav-exp-link");
+  const navContactLink = document.getElementById("nav-contact-link");
   const footerSection = document.getElementById("contact");
 
   function onScrollUpdate() {
@@ -550,14 +552,15 @@
       heroEl.style.setProperty("--recede", progress.toFixed(3));
     }
 
+    let footerReveal = 0;
     if (footerSection) {
       const footerH = Math.max(320, footerSection.offsetHeight || window.innerHeight * 0.75);
       const rawReveal = (window.innerHeight - sheetRect.bottom) / (footerH * 0.92);
-      const reveal = Math.min(1, Math.max(0, rawReveal));
+      footerReveal = Math.min(1, Math.max(0, rawReveal));
       if (!prefersReducedMotion) {
-        footerSection.style.setProperty("--reveal", reveal.toFixed(3));
+        footerSection.style.setProperty("--reveal", footerReveal.toFixed(3));
       }
-      if (footerGameNudge && !hasDiscoveredGame && reveal > 0.65 && footerGameNudge.hidden) {
+      if (footerGameNudge && !hasDiscoveredGame && footerReveal > 0.65 && footerGameNudge.hidden) {
         footerGameNudge.hidden = false;
       }
     }
@@ -566,6 +569,12 @@
       const inLightWorld = sheetRect.top <= 64 && sheetRect.bottom > 64;
       siteNav.classList.toggle("is-light", inLightWorld);
     }
+
+    // 导航高亮联动：首屏不高亮，进入经历高亮「经历」，滑入页尾高亮「联系」
+    const inContact = footerReveal > 0.35;
+    const inExperience = !inContact && sheetRect.top <= window.innerHeight * 0.45;
+    if (navExpLink) navExpLink.classList.toggle("is-current", inExperience);
+    if (navContactLink) navContactLink.classList.toggle("is-current", inContact);
   }
 
   window.addEventListener("scroll", onScrollUpdate, { passive: true });
