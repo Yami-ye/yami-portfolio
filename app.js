@@ -601,6 +601,22 @@
     });
   });
 
+  // 修复点击「经历」或首屏向下箭头时精准落位，不卡在两屏中间或被顶部导航遮挡
+  document.querySelectorAll('a[href="#experience"]').forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      const isMobile = window.innerWidth <= 960;
+      const targetEl = isMobile ? ticketSheet : document.getElementById("experience");
+      if (!targetEl) return;
+      const navH = siteNav ? siteNav.offsetHeight : 56;
+      const targetTop = targetEl.getBoundingClientRect().top + window.scrollY - navH + 2;
+      window.scrollTo({
+        top: Math.max(0, targetTop),
+        behavior: prefersReducedMotion ? "auto" : "smooth"
+      });
+    });
+  });
+
   /* =========================================================================
      5. 三段实习站点：首次入屏自动播一次 + 点击独立重播（防叠加） + Avia 换台
      ========================================================================= */

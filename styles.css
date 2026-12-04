@@ -3584,6 +3584,53 @@ body.is-pet-dragging .pixel-cursor {
     padding: 6px 14px 6px 10px;
     max-width: 92vw;
   }
+
+  /* 手机端卡票上半部森林区压缩至约 3:7（上三森林 · 下七经历） */
+  .ticket-intro {
+    padding: 8px 16px 4px;
+  }
+
+  .ticket-road-peek {
+    padding-bottom: 6px;
+  }
+
+  .pixel-road-strip {
+    height: 10px;
+  }
+
+  .ticket-stub-bar {
+    padding: 5px 0;
+    gap: 8px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .ticket-scenery.forest-stage {
+    height: 122px;
+    padding-bottom: 2px;
+  }
+
+  .forest-shelter {
+    transform: translateX(-50%) scale(0.74);
+  }
+
+  .pixel-cloud {
+    transform: scale(0.72);
+    transform-origin: top left;
+  }
+
+  .pixel-cloud-1 {
+    top: 2px;
+  }
+
+  .pixel-cloud-2 {
+    top: 12px;
+  }
+
+  .ticket-outro {
+    padding: 0 16px 12px;
+  }
 }
 
 /* ==========================================================================
