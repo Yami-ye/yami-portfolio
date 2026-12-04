@@ -571,6 +571,27 @@
   window.addEventListener("scroll", onScrollUpdate, { passive: true });
   onScrollUpdate();
 
+  // 修复粘滞首屏(#hero)与粘滞页尾(#contact)的锚点跳转（防止浏览器误判已在视口内而不滚动）
+  document.querySelectorAll('a[href="#contact"]').forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      window.scrollTo({
+        top: Math.max(document.body.scrollHeight, document.documentElement.scrollHeight),
+        behavior: prefersReducedMotion ? "auto" : "smooth"
+      });
+    });
+  });
+
+  document.querySelectorAll('a[href="#hero"]').forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      window.scrollTo({
+        top: 0,
+        behavior: prefersReducedMotion ? "auto" : "smooth"
+      });
+    });
+  });
+
   /* =========================================================================
      5. 三段实习站点：首次入屏自动播一次 + 点击独立重播（防叠加） + Avia 换台
      ========================================================================= */
