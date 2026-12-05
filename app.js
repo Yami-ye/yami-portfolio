@@ -1300,6 +1300,13 @@
       if (counterDesktop) counterDesktop.innerHTML = counterHTML;
       if (counterMobile) counterMobile.innerHTML = counterHTML;
 
+      const routeDotBtns = Array.from(document.querySelectorAll(".route-dot-btn"));
+      routeDotBtns.forEach((btn, idx) => {
+        btn.classList.toggle("is-active", idx === activeIdx);
+        btn.classList.toggle("is-passed", idx < activeIdx);
+        btn.setAttribute("aria-selected", String(idx === activeIdx));
+      });
+
       if (animateCopy && copyPanel && !prefersReducedMotion) {
         copyPanel.classList.remove("is-swapping");
         void copyPanel.offsetWidth;
@@ -1323,6 +1330,16 @@
         reactYami: true
       });
     }
+
+    // 5 站路线进度点点击直达对应站点
+    document.querySelectorAll(".route-dot-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetIdx = Number(btn.dataset.jump);
+        if (!Number.isNaN(targetIdx) && targetIdx !== activeIdx) {
+          setActiveSlide(targetIdx, { animateCopy: true, playProp: true, forceReplay: false, reactYami: true });
+        }
+      });
+    });
 
     // 初始定位到第 1 站，等区块首次进入视口后再自动播放第 1 站道具动画
     setActiveSlide(0, { animateCopy: false, playProp: false, reactYami: false });
@@ -1460,8 +1477,30 @@
       "右边展柜都能点"
     ];
 
+    function isMobileViewport() {
+      return window.innerWidth <= 960;
+    }
+
+    function getPerchEdgeOffset() {
+      return isMobileViewport() ? 34 : 58;
+    }
+
+    function getPerchFloorOffset() {
+      return isMobileViewport() ? 5 : 8;
+    }
+
     function getHomePos() {
       const sRect = sheet.getBoundingClientRect();
+      if (isMobileViewport()) {
+        const mobileCtrls = document.querySelector(".olivera-controls-mobile");
+        if (mobileCtrls) {
+          const mRect = mobileCtrls.getBoundingClientRect();
+          return {
+            x: Math.max(46, Math.min(84, sRect.width * 0.14)),
+            y: mRect.bottom - sRect.top + 6
+          };
+        }
+      }
       const aRect = anchor.getBoundingClientRect();
       return {
         x: aRect.left - sRect.left + aRect.width * 0.5,
@@ -1521,7 +1560,7 @@
       idleSitTimer = setTimeout(() => {
         if (!perchTarget || mode !== "sit-edge" || isPointerDown) return;
         mode = "sit-floor";
-        bottomY = perchTopY + 8;
+        bottomY = perchTopY + getPerchFloorOffset();
         renderPos();
         setPose("sit-floor");
         showBubble("盘腿歇会儿", 1800);
@@ -1620,9 +1659,8 @@
     }
 
     function syncHomePosition() {
-      if (window.innerWidth <= 960) return;
       const home = getHomePos();
-      if (home.y < 100) return;
+      if (home.y < 80) return;
       cx = home.x;
       bottomY = home.y;
       isAtHome = true;
@@ -1633,7 +1671,7 @@
 
     function detectDropCandidate() {
       const sRect = sheet.getBoundingClientRect();
-      const seatY = bottomY - 58;
+      const seatY = bottomY - getPerchEdgeOffset();
 
       // 1) 左侧公司大标题顶边
       if (companyEl) {
@@ -1698,7 +1736,7 @@
 
     // 切站联动（方案 B）：坐在大字/展柜顶边或在展柜里时，切站会「哎呀滑下来了」落回地面
     window.addEventListener("yami-station-switch", () => {
-      if (window.innerWidth <= 960 || isPointerDown) return;
+      if (isPointerDown) return;
       if (perchTarget || inShowcase) {
         clearTimers();
         perchTarget = null;
@@ -1748,7 +1786,7 @@
     }
 
     pet.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0 || window.innerWidth <= 960) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
       e.preventDefault();
       stopFall();
       clearTimers();
@@ -1786,10 +1824,10 @@
         inShowcase = false;
         mode = "dragging";
         setPose("drag");
-        // 隐藏自定义像素手光标，并把图片里拎衣领的手指精准对准鼠标尖端
+        // 隐藏自定义像素手光标，并把图片里拎衣领的手指精准对准鼠标/手指尖端
         document.body.classList.add("is-pet-dragging");
-        grabOffsetX = -14;
-        grabOffsetY = 164;
+        grabOffsetX = isMobileViewport() ? -8 : -14;
+        grabOffsetY = isMobileViewport() ? 94 : 164;
         if (!prefersReducedMotion) {
           requestAnimationFrame(swingLoop);
         }
@@ -1866,13 +1904,13 @@
           clearTimers();
           if (mode === "sit-edge") {
             mode = "sit-floor";
-            bottomY = perchTopY + 8;
+            bottomY = perchTopY + getPerchFloorOffset();
             renderPos();
             setPose("sit-floor");
             showBubble("盘腿歇会儿", 1700);
           } else {
             mode = "sit-edge";
-            bottomY = perchTopY + 58;
+            bottomY = perchTopY + getPerchEdgeOffset();
             renderPos();
             setPose("sit-edge");
             showBubble("晃晃脚", 1600);
@@ -1910,7 +1948,7 @@
         perchTarget = cand.type === "company-perch" ? "company" : "showcase";
         perchTopY = cand.topY;
         inShowcase = false;
-        bottomY = perchTopY + 58;
+        bottomY = perchTopY + getPerchEdgeOffset();
         renderPos();
         mode = "sit-edge";
         setPose("sit-edge");
