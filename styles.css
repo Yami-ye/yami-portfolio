@@ -1665,9 +1665,133 @@ body.is-pet-dragging .pixel-cursor {
   50% { transform: rotate(4deg) translateX(2px); }
 }
 
+/* 5 站像素路线进度点（桌面与手机共用） */
+.route-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  margin-top: 2px;
+}
+
+.route-dot-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  border: 0;
+  padding: 2px 4px;
+  color: #8c8475;
+  transition: color 0.2s ease, transform 0.16s ease;
+}
+
+.route-dot-btn:hover {
+  color: var(--text-dark);
+  transform: translateY(-1px);
+}
+
+.route-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  border: 1.5px solid #aba290;
+  background: var(--ground);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.route-dot-btn.is-passed .route-dot {
+  background: #c7beac;
+  border-color: #9e9583;
+}
+
+.route-dot-btn.is-active {
+  color: var(--text-dark);
+}
+
+.route-dot-btn.is-active .route-dot {
+  background: var(--accent-blue);
+  border-color: var(--accent-blue);
+  transform: scale(1.28);
+  box-shadow: 0 0 0 3px rgba(37, 88, 217, 0.16);
+}
+
+.route-dot-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.route-dot-line {
+  width: 24px;
+  height: 2px;
+  margin-bottom: 18px;
+  background: repeating-linear-gradient(90deg, #cfc6b4 0 4px, transparent 4px 7px);
+}
+
+/* 卡票底部收束金句 */
+.ticket-closing-line {
+  margin: 0 0 4px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #6b6458;
+}
+
+/* 手机端保留可拖拽像素桌宠 Yami（按比例缩小，站在底部切换控件左侧） */
 @media (max-width: 960px) {
   .yami-pet {
-    display: none;
+    display: inline-flex;
+  }
+
+  .pet-sprite[data-pose="idle"],
+  .pet-sprite[data-pose="smile"] {
+    height: 96px;
+  }
+
+  .pet-sprite[data-pose="drag"] {
+    height: 106px;
+  }
+
+  .pet-sprite[data-pose="sit-edge"] {
+    height: 90px;
+  }
+
+  .pet-sprite[data-pose="sit-floor"] {
+    height: 82px;
+  }
+
+  .pet-sprite[data-pose="dizzy"] {
+    height: 100px;
+  }
+
+  .pet-sprite[data-pose="happy"] {
+    height: 98px;
+  }
+
+  .yami-pet-shadow {
+    width: 38px;
+    height: 8px;
+  }
+
+  .yami-pet-bubble {
+    font-size: 11px;
+    padding: 4px 9px;
+  }
+
+  .route-dot-line {
+    width: 14px;
+    margin-bottom: 15px;
+  }
+
+  .route-dot-label {
+    font-size: 10px;
+  }
+
+  .ticket-closing-line {
+    font-size: 11.5px;
+    margin-bottom: 2px;
   }
 }
 

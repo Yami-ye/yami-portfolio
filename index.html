@@ -441,12 +441,35 @@
           <!-- 左侧固定信息区（桌面左栏 · 手机顶部） -->
           <div class="olivera-info-col">
             <div class="olivera-copy-panel" id="olivera-copy-panel" aria-live="polite">
-              <span class="olivera-eyebrow" id="olivera-eyebrow">01 · KUAISHOU</span>
+              <span class="olivera-eyebrow" id="olivera-eyebrow">01 · 内容激励 · KUAISHOU</span>
               <h2 class="olivera-company" id="olivera-company">快手</h2>
               <p class="olivera-role" id="olivera-role">内容策略运营（王者荣耀）</p>
               <p class="olivera-desc" id="olivera-desc">
                 我在快手做王者荣耀创作者运营，通过投稿激励和作者召回，鼓励创作者持续产出好作品，让游戏内容社区更活跃。
               </p>
+            </div>
+
+            <!-- 5 站像素路线进度点（桌面与手机共用，串联 01→05 成长故事线） -->
+            <div class="route-dots" id="route-dots" role="tablist" aria-label="5 站成长路线进度">
+              <button type="button" class="route-dot-btn is-active" data-jump="0" data-cursor="pointer" aria-label="第 1 站：激励与社区">
+                <span class="route-dot"></span><span class="route-dot-label">激励</span>
+              </button>
+              <span class="route-dot-line" aria-hidden="true"></span>
+              <button type="button" class="route-dot-btn" data-jump="1" data-cursor="pointer" aria-label="第 2 站：策略与转化">
+                <span class="route-dot"></span><span class="route-dot-label">策略</span>
+              </button>
+              <span class="route-dot-line" aria-hidden="true"></span>
+              <button type="button" class="route-dot-btn" data-jump="2" data-cursor="pointer" aria-label="第 3 站：游戏产品">
+                <span class="route-dot"></span><span class="route-dot-label">产品</span>
+              </button>
+              <span class="route-dot-line" aria-hidden="true"></span>
+              <button type="button" class="route-dot-btn" data-jump="3" data-cursor="pointer" aria-label="第 4 站：AI 出海 0 到 1">
+                <span class="route-dot"></span><span class="route-dot-label">AI出海</span>
+              </button>
+              <span class="route-dot-line" aria-hidden="true"></span>
+              <button type="button" class="route-dot-btn" data-jump="4" data-cursor="pointer" aria-label="第 5 站：灵感吸猫">
+                <span class="route-dot"></span><span class="route-dot-label">吸猫</span>
+              </button>
             </div>
 
             <!-- 像素 Yami 轻巧陪伴 + 桌面端 ↓ ↑ 01 / 03 圆形控件 -->
@@ -490,7 +513,7 @@
                 data-idx="0"
                 data-pos="0"
                 data-station="kuaishou"
-                data-eyebrow="01 · KUAISHOU"
+                data-eyebrow="01 · 内容激励 · KUAISHOU"
                 data-company="快手"
                 data-role="内容策略运营（王者荣耀）"
                 data-desc="我在快手做王者荣耀创作者运营，通过投稿激励和作者召回，鼓励创作者持续产出好作品，让游戏内容社区更活跃。"
@@ -526,7 +549,7 @@
                 data-idx="1"
                 data-pos="1"
                 data-station="didi"
-                data-eyebrow="02 · DIDI GLOBAL"
+                data-eyebrow="02 · 增长策略 · DIDI GLOBAL"
                 data-company="滴滴国际"
                 data-role="策略运营"
                 data-desc="我做墨西哥外卖用户增长，研究优惠券发给谁、什么时候发，能带来更多订单。"
@@ -559,7 +582,7 @@
                 data-idx="2"
                 data-pos="-1"
                 data-station="avia"
-                data-eyebrow="03 · AVIAGAMES"
+                data-eyebrow="03 · 游戏产品 · AVIAGAMES"
                 data-company="AviaGames"
                 data-role="中台产品经理（用户增长）"
                 data-desc="我做美国手游用户增长，设计试玩和分享玩法吸引新玩家，也分析老玩家回归后的活跃表现，帮助团队优化召回策略。"
@@ -633,7 +656,7 @@
                 data-idx="3"
                 data-pos="hidden"
                 data-station="sanchuang"
-                data-eyebrow="04 · TOYMATRIX"
+                data-eyebrow="04 · AI 出海 0→1 · TOYMATRIX"
                 data-company="三创赛国一"
                 data-role="队长 · 玩具特工队（2026 全国总决赛一等奖）"
                 data-desc="带队打造面向中小玩具厂出海的 AI 智能运营平台 ToyMatrix，打通机会识别、品牌内容、合规检查与数字化交付，帮澄海、义乌产业带解决「制造强、运营弱」的痛点。"
@@ -666,7 +689,7 @@
                 data-idx="4"
                 data-pos="-1"
                 data-station="cats"
-                data-eyebrow="05 · CAT ARCHIVE"
+                data-eyebrow="05 · 灵感充电 · CAT ARCHIVE"
                 data-company="猫咪美照主理人"
                 data-role="35mm 吸猫档案馆 · 18 帧"
                 data-desc="人生真是喵᳐᳐  喵᳐᳐  又咪᳐᳐  咪᳐᳐ 呀੭"
@@ -747,9 +770,10 @@
         <span class="yami-pet-shadow" aria-hidden="true"></span>
       </div>
 
-      <!-- 卡票底部收尾区：虚线眉标 + 像素小路 + 底部像素锯齿撕口 -->
-      <div class="ticket-outro" aria-hidden="true">
-        <div class="ticket-stub-bar ticket-stub-bottom">
+      <!-- 卡票底部收尾区：主线收束金句 + 虚线眉标 + 像素小路 + 底部像素锯齿撕口 -->
+      <div class="ticket-outro">
+        <p class="ticket-closing-line">每一站，都在研究怎么让人留下来、玩得开心。</p>
+        <div class="ticket-stub-bar ticket-stub-bottom" aria-hidden="true">
           <span class="ticket-meta-left">END OF ROUTE</span>
           <span class="ticket-dash-line"></span>
           <span class="ticket-meta-right">THANK YOU FOR VISITING</span>
