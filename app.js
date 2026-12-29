@@ -2014,7 +2014,10 @@
           perchTarget = null;
           startFallTo(fBottom - 12, () => {
             window.dispatchEvent(new CustomEvent("yami-pet-forest-land", { detail: { x: cx - fLeft } }));
-            triggerHappyJump("小兔子别跑呀", 2100);
+            const forestLine = document.body.classList.contains("snow-enabled")
+              ? "下雪啦，一起堆雪人！"
+              : "小兔子别跑呀";
+            triggerHappyJump(forestLine, 2100);
           });
           return;
         }

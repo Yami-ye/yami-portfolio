@@ -41,6 +41,9 @@
     <nav class="nav-links" aria-label="页面导航">
       <a href="#experience" id="nav-exp-link" class="nav-link" data-cursor="pointer">经历</a>
       <a href="#contact" id="nav-contact-link" class="nav-link" data-cursor="pointer">联系</a>
+      <button type="button" id="snow-toggle-btn" class="snow-toggle-btn is-on" data-cursor="pointer" aria-pressed="true" aria-label="切换冬日雪景" title="关闭冬日雪景">
+        <span class="snow-toggle-icon" aria-hidden="true">❄</span>
+      </button>
     </nav>
   </header>
 
@@ -49,6 +52,8 @@
     <section id="hero" class="hero" aria-label="首屏介绍">
       <!-- Seth Lukin 风格暗底像素涟漪交互画布（薰衣草紫 + 星光金） -->
       <canvas id="hero-ripple-canvas" class="ripple-canvas" aria-hidden="true"></canvas>
+      <!-- 冬日轻像素落雪画布（默认开启，可由右上角雪花开关控制） -->
+      <canvas id="hero-snow-canvas" class="hero-snow-canvas" aria-hidden="true"></canvas>
 
       <!-- 夜空像素星月与云朵装饰 -->
       <div class="hero-sky-decor" aria-hidden="true">
@@ -310,6 +315,10 @@
               <path fill="#5f8459" d="M12 4h16v2h4v4h4v16h-4v4H8v-4H4V10h4V6h4z"/>
               <path fill="#7ea374" d="M12 4h14v2h4v4h2v12h-4v4H10v-4H6V10h4V6h2z"/>
               <path fill="#a3c295" d="M14 6h10v2h4v6h-4v2H12v-4H8V8h6z"/>
+              <g class="winter-snow-cap">
+                <path fill="#dce7f3" d="M8 9h6v2h4v2h6v-2h4V9h4v2h-4v2h-4v1h-6v-1h-4v-2H8z"/>
+                <path fill="#ffffff" d="M12 4h16v2h4v3h-4v2h-4v1h-6v-1h-4V9H8V6h4z"/>
+              </g>
             </svg>
           </div>
 
@@ -321,6 +330,10 @@
               <path fill="#a9c89b" d="M12 6h8v2h4v2H10V8h2z"/>
               <rect x="9" y="12" width="3" height="3" fill="#e87a7a"/>
               <rect x="23" y="10" width="3" height="3" fill="#f5c352"/>
+              <g class="winter-snow-cap">
+                <path fill="#dce7f3" d="M6 8h5v2h4V9h6v1h4V8h5v1h-5v2h-4v-1h-6v1h-4V9H6z"/>
+                <path fill="#ffffff" d="M10 4h16v2h4v2h-5v1h-4V8h-6v1h-4V8H6V6h4z"/>
+              </g>
             </svg>
           </div>
 
@@ -333,6 +346,10 @@
               <path fill="#567a52" d="M12 4h16v2h4v4h4v16h-4v4H8v-4H4V10h4V6h4z"/>
               <path fill="#749a6b" d="M12 4h14v2h4v4h2v12h-4v4H10v-4H6V10h4V6h2z"/>
               <path fill="#99bc8c" d="M14 6h10v2h4v6h-4v2H12v-4H8V8h6z"/>
+              <g class="winter-snow-cap">
+                <path fill="#dce7f3" d="M8 9h6v2h4v2h6v-2h4V9h4v2h-4v2h-4v1h-6v-1h-4v-2H8z"/>
+                <path fill="#ffffff" d="M12 4h16v2h4v3h-4v2h-4v1h-6v-1h-4V9H8V6h4z"/>
+              </g>
             </svg>
           </div>
 
@@ -344,6 +361,10 @@
               <path fill="#a9c89b" d="M12 6h8v2h4v2H10V8h2z"/>
               <rect x="13" y="11" width="3" height="3" fill="#c3a4ff"/>
               <rect x="25" y="13" width="3" height="3" fill="#f5c352"/>
+              <g class="winter-snow-cap">
+                <path fill="#dce7f3" d="M6 8h5v2h4V9h6v1h4V8h5v1h-5v2h-4v-1h-6v1h-4V9H6z"/>
+                <path fill="#ffffff" d="M10 4h16v2h4v2h-5v1h-4V8h-6v1h-4V8H6V6h4z"/>
+              </g>
             </svg>
           </div>
 
@@ -356,6 +377,10 @@
               <path fill="#5f8459" d="M12 4h16v2h4v4h4v16h-4v4H8v-4H4V10h4V6h4z"/>
               <path fill="#7ea374" d="M12 4h14v2h4v4h2v12h-4v4H10v-4H6V10h4V6h2z"/>
               <path fill="#a3c295" d="M14 6h10v2h4v6h-4v2H12v-4H8V8h6z"/>
+              <g class="winter-snow-cap">
+                <path fill="#dce7f3" d="M8 9h6v2h4v2h6v-2h4V9h4v2h-4v2h-4v1h-6v-1h-4v-2H8z"/>
+                <path fill="#ffffff" d="M12 4h16v2h4v3h-4v2h-4v1h-6v-1h-4V9H8V6h4z"/>
+              </g>
             </svg>
           </div>
 
@@ -366,6 +391,10 @@
               <path fill="#84a978" d="M10 4h14v2h4v4h2v4H6v-4h2V6h2z"/>
               <path fill="#a9c89b" d="M12 6h8v2h4v2H10V8h2z"/>
               <rect x="11" y="13" width="3" height="3" fill="#e87a7a"/>
+              <g class="winter-snow-cap">
+                <path fill="#dce7f3" d="M6 8h5v2h4V9h6v1h4V8h5v1h-5v2h-4v-1h-6v1h-4V9H6z"/>
+                <path fill="#ffffff" d="M10 4h16v2h4v2h-5v1h-4V8h-6v1h-4V8H6V6h4z"/>
+              </g>
             </svg>
           </div>
 
@@ -432,6 +461,9 @@
           <div class="ticket-road-stage">
             <div class="ticket-main-road"></div>
           </div>
+
+          <!-- 冬日轻像素互动雪景画布：落雪、积雪层、滚雪球、堆雪人 -->
+          <canvas id="forest-snow-canvas" class="forest-snow-canvas" aria-hidden="true"></canvas>
         </div>
       </div>
 
@@ -941,6 +973,7 @@
   <div id="site-toast" class="site-toast" role="status" aria-live="polite" hidden></div>
 
   <script src="config.js"></script>
+  <script src="winter-snow.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

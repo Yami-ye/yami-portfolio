@@ -153,7 +153,8 @@ body.is-pet-dragging .pixel-cursor {
   pointer-events: none;
 }
 
-.site-nav a {
+.site-nav a,
+.site-nav button {
   pointer-events: auto;
   text-decoration: none;
   color: inherit;
@@ -220,8 +221,52 @@ body.is-pet-dragging .pixel-cursor {
   opacity: 1;
 }
 
+/* 右上角冬日雪景开关 */
+.snow-toggle-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(224, 210, 255, 0.32);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(246, 244, 239, 0.68);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
+  transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.snow-toggle-btn:hover,
+.snow-toggle-btn:focus-visible {
+  transform: scale(1.08);
+  color: #ffffff;
+  border-color: rgba(224, 210, 255, 0.72);
+}
+
+.snow-toggle-btn.is-on {
+  color: #e9f4ff;
+  border-color: rgba(195, 224, 255, 0.78);
+  background: rgba(154, 210, 255, 0.18);
+  box-shadow: 0 0 12px rgba(154, 210, 255, 0.32);
+}
+
+.site-nav.is-light .snow-toggle-btn {
+  border-color: rgba(22, 22, 26, 0.2);
+  background: rgba(22, 22, 26, 0.04);
+  color: rgba(22, 22, 26, 0.56);
+  box-shadow: none;
+}
+
+.site-nav.is-light .snow-toggle-btn.is-on {
+  border-color: rgba(37, 88, 217, 0.48);
+  background: rgba(37, 88, 217, 0.1);
+  color: var(--accent-blue);
+}
+
 /* ==========================================================================
-   暗底交互像素涟漪画布
+   暗底交互像素涟漪画布 + 冬日雪景画布
    ========================================================================== */
 .ripple-canvas {
   position: absolute;
@@ -230,6 +275,16 @@ body.is-pet-dragging .pixel-cursor {
   height: 100%;
   pointer-events: none;
   z-index: 0;
+}
+
+.hero-snow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+  image-rendering: pixelated;
 }
 
 /* ==========================================================================
@@ -1269,6 +1324,31 @@ body.is-pet-dragging .pixel-cursor {
     transparent 40px 50px
   );
   border-top: 2px solid #bfb39c;
+}
+
+/* 森林冬日轻像素雪景交互画布（桌面端支持推雪、滚雪球、堆雪人；手机端降级不挡滑动） */
+.forest-snow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9;
+  pointer-events: auto;
+  touch-action: pan-y;
+  image-rendering: pixelated;
+}
+
+.forest-snow-canvas.is-snow-hot {
+  cursor: grab;
+}
+
+.winter-snow-cap {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+body.snow-enabled .winter-snow-cap {
+  opacity: 1;
 }
 
 @keyframes shelterRustle {
@@ -3728,6 +3808,10 @@ body.is-pet-dragging .pixel-cursor {
   .ticket-scenery.forest-stage {
     height: clamp(128px, 18svh, 162px);
     padding-bottom: 2px;
+  }
+
+  .forest-snow-canvas {
+    pointer-events: none;
   }
 
   .forest-shelter {
