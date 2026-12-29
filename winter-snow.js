@@ -23,9 +23,10 @@
 
   /**
    * WinterSnowScene — Reusable Claude-inspired interactive winter snow module
-   * Supports dual-zone snowfall (dark Hero + light Forest Stage), pixel-art snowbank,
-   * snowball rolling, 2–3 ball snowman stacking, 4th-ball shatter burst, reduced-motion,
-   * mobile graceful degradation, and idle/visibility throttling.
+   * Supports dual-zone snowfall (dark Hero + light Forest Stage), realistic depleting
+   * pixel-art snowbank, snowball rolling, 2-ball minimalist & 3-ball dressed-up snowmen
+   * (scarf + hat), 4th-ball shatter burst, reduced-motion, mobile graceful degradation,
+   * and idle/visibility throttling.
    */
   class WinterSnowScene {
     constructor(options) {
@@ -74,6 +75,7 @@
       this.snowballs = [];
       this.snowmen = [];
       this.particles = [];
+      this.styleCounter = 0;
 
       // Pointer drag state for desktop snow rolling & stacking
       this.drag = {
@@ -85,6 +87,7 @@
         lastX: 0,
         lastY: 0,
         rolledDist: 0,
+        scoopedMass: 0,
         ball: null
       };
 
@@ -342,14 +345,16 @@
         const falloff = Math.cos(dist * Math.PI * 0.5);
         const remove = depth * falloff;
         const prev = this.snowHeight[i];
-        const next = Math.max(2, prev - remove);
+        if (prev <= 0) continue;
+        let next = Math.max(0, prev - remove);
+        if (next < 0.8) next = 0;
         totalScooped += prev - next;
         this.snowHeight[i] = next;
       }
       return totalScooped;
     }
 
-    _depositSnowAt(x, amount) {
+    _depositSnowAt(x, amount, capToBase) {
       if (this.snowHeight.length === 0) return;
       const idx = clamp(Math.round(x / this.colStep), 0, this.snowHeight.length - 1);
       const maxH = this.isMobile ? 14 : 22;
@@ -357,24 +362,35 @@
         const j = idx + offset;
         if (j < 0 || j >= this.snowHeight.length) continue;
         const factor = offset === 0 ? 1 : Math.abs(offset) === 1 ? 0.6 : 0.25;
-        this.snowHeight[j] = Math.min(maxH, this.snowHeight[j] + amount * factor);
+        const limit = capToBase ? (this.baseSnowHeight[j] || maxH) : maxH;
+        if (this.snowHeight[j] < limit) {
+          this.snowHeight[j] = Math.min(limit, this.snowHeight[j] + amount * factor);
+        }
       }
+    }
+
+    _nextSnowmanStyle() {
+      const styles = ["beanie", "tophat"];
+      const style = styles[this.styleCounter % styles.length];
+      this.styleCounter += 1;
+      return style;
     }
 
     _seedDefaultSnowmen() {
       this.snowmen = [];
+      this.styleCounter = 0;
       if (this.forestW < 180) return;
 
       const scale = this.isMobile ? 0.72 : 1.0;
       // Place snowmen in clear visual gaps between trees (9%, 42%, 77%) and bushes (24%, 60%, 91%)
       const presets = this.isMobile
         ? [
-            { pct: 0.33, balls: [9.5, 7], dir: 1 },
-            { pct: 0.69, balls: [9, 6.5], dir: -1 }
+            { pct: 0.33, balls: [9.5, 7], dir: 1, style: "beanie" },
+            { pct: 0.69, balls: [9, 6.5], dir: -1, style: "tophat" }
           ]
         : [
-            { pct: 0.335, balls: [12, 8.5], dir: 1 },
-            { pct: 0.685, balls: [13, 10, 7.5], dir: -1 }
+            { pct: 0.335, balls: [12, 8.5], dir: 1, style: "beanie" },
+            { pct: 0.685, balls: [13, 10, 7.5], dir: -1, style: "beanie" }
           ];
 
       presets.forEach((p) => {
@@ -383,10 +399,12 @@
           x,
           radii: p.balls.map((r) => Math.max(5, snap(r * scale, 1))),
           facing: p.dir,
+          style: p.style,
           wobble: 0,
           wobbleVel: 0
         });
       });
+      this.styleCounter = 1;
     }
 
     _isInteractiveForestEnabled() {
@@ -464,6 +482,7 @@
           lastX: pt.x,
           lastY: pt.y,
           rolledDist: 0,
+          scoopedMass: 0,
           ball
         };
         try {
@@ -512,6 +531,7 @@
           lastX: pt.x,
           lastY: pt.y,
           rolledDist: 0,
+          scoopedMass: 0,
           ball
         };
         try {
@@ -531,6 +551,7 @@
           lastX: pt.x,
           lastY: pt.y,
           rolledDist: 0,
+          scoopedMass: 0,
           ball: null
         };
         try {
@@ -546,10 +567,12 @@
       // Update cursor hint class when hovering interactive snow zone
       if (!this.drag.active) {
         const groundY = this.forestH - this.groundOffset;
+        const colIdx = clamp(Math.round(pt.x / this.colStep), 0, Math.max(0, this.snowHeight.length - 1));
+        const hasSnowHere = (this.snowHeight[colIdx] || 0) >= 1.2;
         const overInteractive =
           this._findBallAt(pt.x, pt.y) !== -1 ||
           Boolean(this._findSnowmanTopAt(pt.x, pt.y)) ||
-          pt.y >= groundY - 38;
+          (pt.y >= groundY - 38 && hasSnowHere);
         this.forestCanvas.classList.toggle("is-snow-hot", overInteractive);
         return;
       }
@@ -568,16 +591,19 @@
       if (this.drag.mode === "scoop") {
         this.drag.rolledDist += stepDist;
         const surfaceY = this._getSnowSurfaceY(clampedX);
+        let scooped = 0;
 
-        // Scoop snowbank underneath as cursor drags across snow
+        // Scoop real snow from the snowbank underneath (clears down to 0 bare ground)
         if (pt.y >= groundY - 56 && stepDist > 0.5) {
-          this._scoopSnowAt(clampedX, 14, clamp(stepDist * 0.08, 0.25, 1.4));
-          if (Math.random() < 0.48) {
+          scooped = this._scoopSnowAt(clampedX, 16, clamp(stepDist * 0.24, 0.85, 3.0));
+          this.drag.scoopedMass += scooped;
+          if (scooped > 0.1 && Math.random() < 0.55) {
             this._spawnSpray(clampedX, surfaceY, dx, 2);
           }
         }
 
-        if (!this.drag.ball && this.drag.rolledDist >= 8) {
+        // Only conjure a snowball once real snow has been scooped
+        if (!this.drag.ball && this.drag.scoopedMass >= 6) {
           this.drag.ball = {
             x: clampedX,
             y: surfaceY - 5,
@@ -591,25 +617,29 @@
         if (this.drag.ball) {
           const b = this.drag.ball;
           b.x = clampedX;
-          // If dragging along the snowbank, roll & grow; if lifting upward, transition to carry!
+          // If dragging along the snowbank, roll & grow only when real snow is picked up; if lifting, carry!
           if (pt.y < surfaceY - b.r - 22) {
             this.drag.mode = "carry";
             b.y = clamp(pt.y, b.r + 6, groundY - b.r);
           } else {
-            b.r = Math.min(16, b.r + stepDist * 0.065);
-            b.y = surfaceY - b.r + 2;
+            if (scooped > 0.1) {
+              b.r = Math.min(16, b.r + Math.min(stepDist * 0.065, scooped * 0.14));
+            }
+            b.y = this._getSnowSurfaceY(clampedX) - b.r + 2;
           }
         }
       } else if (this.drag.mode === "carry" && this.drag.ball) {
         const b = this.drag.ball;
         b.x = clampedX;
         b.y = clamp(pt.y, b.r + 6, groundY - b.r + 2);
-        // Rolling on ground while carrying also grows it gently
+        // Rolling on ground while carrying also scoops real snow & grows only where snow exists
         const surfaceY = this._getSnowSurfaceY(b.x);
         if (Math.abs(b.y + b.r - surfaceY) < 6 && Math.abs(dx) > 1.5) {
-          b.r = Math.min(16, b.r + Math.abs(dx) * 0.04);
-          this._scoopSnowAt(b.x, b.r, 0.35);
-          if (Math.random() < 0.35) this._spawnSpray(b.x, surfaceY, dx, 1);
+          const scooped = this._scoopSnowAt(b.x, b.r, clamp(Math.abs(dx) * 0.18, 0.5, 2.2));
+          if (scooped > 0.1) {
+            b.r = Math.min(16, b.r + Math.min(Math.abs(dx) * 0.045, scooped * 0.12));
+            if (Math.random() < 0.4) this._spawnSpray(b.x, surfaceY, dx, 1);
+          }
         }
       }
     }
@@ -624,6 +654,7 @@
       this.drag.active = false;
       this.drag.pointerId = null;
       this.drag.mode = null;
+      this.drag.scoopedMass = 0;
       this.drag.ball = null;
 
       if (!ball) return;
@@ -654,6 +685,7 @@
       this.drag.active = false;
       this.drag.pointerId = null;
       this.drag.mode = null;
+      this.drag.scoopedMass = 0;
       this.drag.ball = null;
     }
 
@@ -673,10 +705,11 @@
             man.wobbleVel = (ball.x >= man.x ? -1 : 1) * 4.5;
             return true;
           }
-          // Stack as 3rd ball (clamp head size slightly smaller than torso for cute silhouette)
+          // Stack as 3rd ball (upgrades snowman into dressed-up scarf + hat look!)
           const prevTopR = man.radii[man.radii.length - 1];
           const nextR = clamp(Math.min(ball.r, prevTopR * 0.92), 6, 13);
           man.radii.push(snap(nextR, 1));
+          if (!man.style) man.style = this._nextSnowmanStyle();
           man.wobbleVel = (ball.x >= man.x ? -1 : 1) * 3.0;
           this._spawnSnapPuff(man.x, top.y - top.r);
           return true;
@@ -697,6 +730,7 @@
             x: target.x,
             radii: [snap(baseR, 1), snap(headR, 1)],
             facing: ball.x >= target.x ? 1 : -1,
+            style: this._nextSnowmanStyle(),
             wobble: 0,
             wobbleVel: (ball.x >= target.x ? -1 : 1) * 3.2
           };
@@ -813,12 +847,12 @@
       this.lastTick = now;
 
       if (this.heroVisible && this.heroCtx) {
-        this._updateFlakes(this.heroFlakes, this.heroW, this.heroH, dt, now);
+        this._updateFlakes(this.heroFlakes, this.heroW, this.heroH, dt, now, false);
         this._drawHero();
       }
 
       if (this.forestVisible && this.forestCtx) {
-        this._updateFlakes(this.forestFlakes, this.forestW, this.forestH, dt, now);
+        this._updateFlakes(this.forestFlakes, this.forestW, this.forestH, dt, now, true);
         this._updateForestPhysics(dt);
         this._drawForest(dt);
       }
@@ -826,13 +860,18 @@
       this.rafId = requestAnimationFrame(this._tick);
     }
 
-    _updateFlakes(list, w, h, dt, now) {
+    _updateFlakes(list, w, h, dt, now, depositOnLand) {
+      const landY = depositOnLand ? h - this.groundOffset : h + 6;
       for (let i = 0; i < list.length; i++) {
         const f = list[i];
         f.y += f.vy * dt;
         f.x += Math.sin(now * 0.001 * f.driftFreq + f.phase) * f.driftAmp * dt;
 
-        if (f.y > h + 6) {
+        if (f.y >= landY) {
+          if (depositOnLand) {
+            // Cleared patches only slowly accumulate fresh dusting where snowflakes actually land
+            this._depositSnowAt(f.x, 0.16, true);
+          }
           f.y = -6 - Math.random() * 14;
           f.x = Math.random() * w;
         } else if (f.x < -8) {
@@ -844,13 +883,6 @@
     }
 
     _updateForestPhysics(dt) {
-      // Gently refill scooped snowbank troughs over time
-      for (let i = 0; i < this.snowHeight.length; i++) {
-        if (this.snowHeight[i] < this.baseSnowHeight[i]) {
-          this.snowHeight[i] = Math.min(this.baseSnowHeight[i], this.snowHeight[i] + dt * 0.45);
-        }
-      }
-
       // Update loose snowballs (gravity & settling)
       for (let i = 0; i < this.snowballs.length; i++) {
         const b = this.snowballs[i];
@@ -898,7 +930,7 @@
 
         if (p.y >= groundY - 4) {
           if (p.deposit) {
-            this._depositSnowAt(p.x, 0.35);
+            this._depositSnowAt(p.x, 0.35, false);
           }
           this.particles.splice(i, 1);
           continue;
@@ -949,7 +981,7 @@
         ctx.globalAlpha = 1;
       }
 
-      // 2. Irregular pixel-stepped snowbank along the ground edge
+      // 2. Irregular pixel-stepped snowbank along the ground edge (leaves bare road where cleared)
       this._drawSnowbank(ctx);
 
       // 3. Standalone snowballs
@@ -958,7 +990,7 @@
         this._drawPixelSnowball(ctx, b.x, b.y, b.r);
       }
 
-      // 4. Stacked snowmen (eyes, orange carrot nose, twig arms)
+      // 4. Stacked snowmen (2-ball minimalist; 3-ball dressed up with pixel scarf & hat)
       for (let i = 0; i < this.snowmen.length; i++) {
         this._drawSnowman(ctx, this.snowmen[i]);
       }
@@ -987,7 +1019,11 @@
       const step = this.colStep;
 
       for (let i = 0; i < this.snowHeight.length; i++) {
-        const h = Math.max(2, snap(this.snowHeight[i], 2));
+        const rawH = this.snowHeight[i];
+        // Cleared spots genuinely disappear to reveal the bare pixel road underneath
+        if (rawH < 1.2) continue;
+
+        const h = Math.max(2, snap(rawH, 2));
         const x = i * step;
         const topY = groundY - h;
 
@@ -1003,6 +1039,18 @@
         if (h >= 6) {
           ctx.fillStyle = "#e4edf7";
           ctx.fillRect(x, groundY - 3, step, 3);
+        }
+
+        // Crisp 2px vertical cool-ice cutout borders where snow meets a cleared bare gap
+        const leftCleared = i > 0 && this.snowHeight[i - 1] < 1.2;
+        const rightCleared = i < this.snowHeight.length - 1 && this.snowHeight[i + 1] < 1.2;
+        if (leftCleared) {
+          ctx.fillStyle = "#b4c4d6";
+          ctx.fillRect(x, topY, 2, h);
+        }
+        if (rightCleared) {
+          ctx.fillStyle = "#b4c4d6";
+          ctx.fillRect(x + step - 2, topY, 2, h);
         }
       }
     }
@@ -1055,13 +1103,17 @@
       if (centers.length === 0) return;
 
       const base = centers[0];
+      const isThreeBall = centers.length >= 3;
+      const style = man.style || "beanie";
+      const dir = man.facing || 1;
+
       ctx.save();
       ctx.translate(base.x, base.y + base.r);
       ctx.rotate(man.wobble * 0.08);
       ctx.translate(-base.x, -(base.y + base.r));
 
       // Twig arms behind/beside torso (index 0 for 2-ball, index 1 for 3-ball)
-      const torsoIdx = centers.length >= 3 ? 1 : 0;
+      const torsoIdx = isThreeBall ? 1 : 0;
       const torso = centers[torsoIdx];
       if (torso) {
         this._drawTwigArms(ctx, torso.x, torso.y, torso.r);
@@ -1073,21 +1125,25 @@
         this._drawPixelSnowball(ctx, c.x, c.y, c.r);
       }
 
-      // Coal buttons on 3-ball torso
-      if (centers.length >= 3 && torso) {
+      const head = centers[centers.length - 1];
+
+      // 3-ball snowmen get a distinct dressed-up look: coal buttons + pixel scarf + winter hat
+      if (isThreeBall && torso) {
         ctx.fillStyle = "#2e2522";
         const bx = snap(torso.x, 2);
         const by = snap(torso.y, 2);
-        ctx.fillRect(bx - 1, by - 3, 2, 2);
-        ctx.fillRect(bx - 1, by + 2, 2, 2);
+        ctx.fillRect(bx - 1, by, 2, 2);
+        ctx.fillRect(bx - 1, by + 5, 2, 2);
+      }
+
+      if (isThreeBall && head && torso) {
+        this._drawPixelScarf(ctx, head, torso, dir, style);
       }
 
       // Head details: 2 black pixel-dot eyes + orange pixel carrot nose
-      const head = centers[centers.length - 1];
       if (head) {
         const hx = snap(head.x, 2);
         const hy = snap(head.y, 2);
-        const dir = man.facing || 1;
         const eyeOff = Math.max(2, snap(head.r * 0.34, 2));
 
         // Eyes
@@ -1109,9 +1165,103 @@
           ctx.fillStyle = "#ff9d47";
           ctx.fillRect(hx - 3, noseY, 3, 1);
         }
+
+        // Pixel winter hat on 3-ball snowman
+        if (isThreeBall) {
+          this._drawPixelHat(ctx, head, style);
+        }
       }
 
       ctx.restore();
+    }
+
+    _drawPixelScarf(ctx, head, torso, dir, style) {
+      const px = 2;
+      const hx = snap(head.x, px);
+      const neckY = snap(head.y + head.r - 2, px);
+      const halfW = Math.max(6, snap(head.r * 0.95, px));
+
+      const mainColor = style === "tophat" ? "#7e6bc4" : "#d94b4b";
+      const darkColor = style === "tophat" ? "#5a4999" : "#a83232";
+      const stripeColor = style === "tophat" ? "#f5b935" : "#f8f4ec";
+
+      // Neck wrap shadow/outline
+      ctx.fillStyle = darkColor;
+      ctx.fillRect(hx - halfW, neckY + 2, halfW * 2 + px, px);
+
+      // Main neck wrap band
+      ctx.fillStyle = mainColor;
+      ctx.fillRect(hx - halfW, neckY - 2, halfW * 2 + px, 4);
+
+      // Crisp pixel stripes across neck wrap
+      ctx.fillStyle = stripeColor;
+      for (let sx = hx - halfW + 2; sx <= hx + halfW - 2; sx += 6) {
+        ctx.fillRect(sx, neckY - 2, 2, 4);
+      }
+
+      // Dangling scarf tail on the facing side
+      const tailX = dir >= 0 ? hx + halfW - 4 : hx - halfW;
+      const tailLen = Math.max(8, snap(torso.r * 0.85, px));
+      ctx.fillStyle = darkColor;
+      ctx.fillRect(tailX + (dir >= 0 ? 2 : -2), neckY + 2, 4, tailLen);
+      ctx.fillStyle = mainColor;
+      ctx.fillRect(tailX, neckY + 2, 4, tailLen);
+      // Stripe & fringe near the bottom of the tail
+      ctx.fillStyle = stripeColor;
+      ctx.fillRect(tailX, neckY + tailLen - 2, 4, 2);
+      ctx.fillRect(tailX, neckY + tailLen + 2, 2, 2);
+      ctx.fillRect(tailX + 2, neckY + tailLen + 2, 2, 2);
+    }
+
+    _drawPixelHat(ctx, head, style) {
+      const px = 2;
+      const hx = snap(head.x, px);
+      const topY = snap(head.y - head.r, px);
+      const halfW = Math.max(6, snap(head.r * 0.88, px));
+
+      if (style === "tophat") {
+        // Charcoal pixel top hat with golden ribbon band
+        const brimW = halfW + 4;
+        const crownW = Math.max(4, halfW - 1);
+        const crownH = 10;
+
+        // Brim
+        ctx.fillStyle = "#26211f";
+        ctx.fillRect(hx - brimW, topY - 1, brimW * 2 + px, 3);
+        // Crown body
+        ctx.fillStyle = "#332d2b";
+        ctx.fillRect(hx - crownW, topY - crownH, crownW * 2 + px, crownH);
+        // Subtle left highlight
+        ctx.fillStyle = "#524946";
+        ctx.fillRect(hx - crownW + 2, topY - crownH + 2, 2, crownH - 4);
+        // Golden pixel ribbon band
+        ctx.fillStyle = "#f5b935";
+        ctx.fillRect(hx - crownW, topY - 3, crownW * 2 + px, 2);
+        return;
+      }
+
+      // Berry-red pixel knit beanie with white ribbed cuff & pom-pom
+      const domeW = halfW;
+      // Red knit crown (stepped dome)
+      ctx.fillStyle = "#b43333";
+      ctx.fillRect(hx - domeW, topY - 6, domeW * 2 + px, 6);
+      ctx.fillStyle = "#d94b4b";
+      ctx.fillRect(hx - domeW + 2, topY - 8, (domeW - 2) * 2 + px, 6);
+      ctx.fillRect(hx - domeW + 4, topY - 10, Math.max(4, (domeW - 4) * 2 + px), 2);
+
+      // White ribbed cuff sitting on forehead
+      ctx.fillStyle = "#f8f4ec";
+      ctx.fillRect(hx - domeW - 2, topY - 2, (domeW + 2) * 2 + px, 4);
+      ctx.fillStyle = "#d8d1c5";
+      for (let cx = hx - domeW; cx <= hx + domeW; cx += 4) {
+        ctx.fillRect(cx, topY - 2, 2, 4);
+      }
+
+      // Cute pixel pom-pom on top
+      ctx.fillStyle = "#d8d1c5";
+      ctx.fillRect(hx - 2, topY - 13, 6, 4);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(hx - 2, topY - 14, 4, 4);
     }
 
     _drawTwigArms(ctx, cx, cy, r) {
