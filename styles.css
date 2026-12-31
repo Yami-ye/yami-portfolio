@@ -45,9 +45,16 @@ body {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  body.custom-cursor-active,
-  body.custom-cursor-active * {
-    cursor: none !important;
+  body {
+    cursor: image-set(url("sprites/cursor-arrow.png") 1.65x) 1 1, auto;
+  }
+
+  :is(a, button:enabled, [data-cursor="pointer"]) {
+    cursor: image-set(url("sprites/cursor-hand.png") 1.65x) 6 2, pointer;
+  }
+
+  body.is-pet-dragging, body.is-pet-dragging * {
+    cursor: grabbing !important;
   }
 }
 
@@ -74,65 +81,6 @@ img {
   max-width: 100%;
   user-select: none;
   -webkit-user-drag: none;
-}
-
-/* ==========================================================================
-   自定义大号像素光标
-   ========================================================================== */
-.pixel-cursor {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 44px;
-  height: 56px;
-  pointer-events: none;
-  z-index: 9999;
-  opacity: 0;
-  transform: translate3d(-100px, -100px, 0);
-  transition: opacity 0.16s ease;
-  will-change: transform;
-}
-
-.pixel-cursor.is-visible {
-  opacity: 1;
-}
-
-body.is-pet-dragging .pixel-cursor {
-  opacity: 0 !important;
-}
-
-.pixel-cursor .cursor-img {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 44px;
-  height: auto;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
-  transform-origin: 0 0;
-  transition: transform 0.08s ease;
-}
-
-.pixel-cursor .cursor-hand {
-  display: none;
-  transform: translate(-8px, -2px);
-  transform-origin: 8px 2px;
-}
-
-.pixel-cursor.is-pointer .cursor-arrow {
-  display: none;
-}
-
-.pixel-cursor.is-pointer .cursor-hand {
-  display: block;
-}
-
-.pixel-cursor.is-pressed .cursor-arrow {
-  transform: scale(0.9);
-}
-
-.pixel-cursor.is-pressed .cursor-hand {
-  transform: translate(-8px, -2px) scale(0.9);
 }
 
 /* ==========================================================================
@@ -1326,7 +1274,7 @@ body.is-pet-dragging .pixel-cursor {
   border-top: 2px solid #bfb39c;
 }
 
-/* 森林冬日轻像素雪景交互画布（桌面端支持推雪、滚雪球、堆雪人；手机端降级不挡滑动） */
+/* 森林冬日轻像素雪景交互画布 */
 .forest-snow-canvas {
   position: absolute;
   inset: 0;
@@ -1338,7 +1286,18 @@ body.is-pet-dragging .pixel-cursor {
   image-rendering: pixelated;
 }
 
-.forest-snow-canvas.is-snow-hot {
+/* 只在雪堆附近接管手势，森林上方仍可上下滚动。 */
+@media (prefers-reduced-motion: no-preference) {
+  body.snow-enabled .snow-drag-zone {
+    position: absolute;
+    inset: auto 0 0;
+    height: 60px;
+    z-index: 10;
+    touch-action: none;
+  }
+}
+
+.forest-stage.is-snow-hot {
   cursor: grab;
 }
 
@@ -3578,10 +3537,6 @@ body.snow-enabled .winter-snow-cap {
 }
 
 @media (max-width: 768px) {
-  .pixel-cursor {
-    display: none !important;
-  }
-
   .site-nav {
     padding: 14px 18px;
   }
@@ -3808,10 +3763,6 @@ body.snow-enabled .winter-snow-cap {
   .ticket-scenery.forest-stage {
     height: clamp(128px, 18svh, 162px);
     padding-bottom: 2px;
-  }
-
-  .forest-snow-canvas {
-    pointer-events: none;
   }
 
   .forest-shelter {

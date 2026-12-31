@@ -77,7 +77,7 @@
       this.particles = [];
       this.styleCounter = 0;
 
-      // Pointer drag state for desktop snow rolling & stacking
+      // Pointer drag state for snow rolling & stacking
       this.drag = {
         active: false,
         pointerId: null,
@@ -126,12 +126,13 @@
       if (this.toggleButton) {
         this.toggleButton.addEventListener("click", this._onToggleClick);
       }
-      if (this.forestCanvas) {
-        this.forestCanvas.addEventListener("pointerdown", this._onPointerDown);
-        this.forestCanvas.addEventListener("pointermove", this._onPointerMove);
-        this.forestCanvas.addEventListener("pointerup", this._onPointerUp);
-        this.forestCanvas.addEventListener("pointercancel", this._onPointerUp);
-        this.forestCanvas.addEventListener("pointerleave", this._onPointerLeave);
+      if (this.forestStage && this.forestCanvas) {
+        this.forestStage.addEventListener("pointerdown", this._onPointerDown);
+        this.forestStage.addEventListener("pointermove", this._onPointerMove);
+        this.forestStage.addEventListener("pointerup", this._onPointerUp);
+        this.forestStage.addEventListener("pointercancel", this._onPointerUp);
+        this.forestStage.addEventListener("lostpointercapture", this._onPointerUp);
+        this.forestStage.addEventListener("pointerleave", this._onPointerLeave);
       }
     }
 
@@ -141,6 +142,7 @@
         this.heroObs = new IntersectionObserver(
           (entries) => {
             this.heroVisible = entries[0] ? entries[0].isIntersecting : false;
+            if (this.heroVisible) this._startLoop();
           },
           { threshold: 0.01 }
         );
@@ -150,6 +152,7 @@
         this.forestObs = new IntersectionObserver(
           (entries) => {
             this.forestVisible = entries[0] ? entries[0].isIntersecting : false;
+            if (this.forestVisible) this._startLoop();
           },
           { threshold: 0.01 }
         );
@@ -410,7 +413,6 @@
     _isInteractiveForestEnabled() {
       return (
         this.enabled &&
-        !this.isMobile &&
         !this.prefersReducedMotion &&
         !document.body.classList.contains("is-pet-dragging")
       );
@@ -424,10 +426,10 @@
       };
     }
 
-    _findBallAt(x, y) {
+    _findBallAt(x, y, touch = false) {
       for (let i = this.snowballs.length - 1; i >= 0; i--) {
         const b = this.snowballs[i];
-        const hitR = Math.max(b.r + 8, 16);
+        const hitR = Math.max(b.r + 8, touch ? 24 : 16);
         if (Math.hypot(x - b.x, y - b.y) <= hitR) {
           return i;
         }
@@ -448,11 +450,11 @@
       return centers;
     }
 
-    _findSnowmanTopAt(x, y) {
+    _findSnowmanTopAt(x, y, touch = false) {
       for (let i = this.snowmen.length - 1; i >= 0; i--) {
         const centers = this._getSnowmanCenters(this.snowmen[i]);
         const top = centers[centers.length - 1];
-        if (top && Math.hypot(x - top.x, y - top.y) <= Math.max(top.r + 7, 15)) {
+        if (top && Math.hypot(x - top.x, y - top.y) <= Math.max(top.r + 7, touch ? 23 : 15)) {
           return { index: i, top };
         }
       }
@@ -461,13 +463,14 @@
 
     _handlePointerDown(e) {
       if (!this._isInteractiveForestEnabled()) return;
-      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      if (this.drag.active || !e.isPrimary || e.button !== 0) return;
+      const touch = e.pointerType === "touch";
 
       const pt = this._getLocalPoint(e);
       const groundY = this.forestH - this.groundOffset;
 
       // 1. Check if grabbing an existing standalone snowball
-      const ballIdx = this._findBallAt(pt.x, pt.y);
+      const ballIdx = this._findBallAt(pt.x, pt.y, touch);
       if (ballIdx !== -1) {
         const ball = this.snowballs.splice(ballIdx, 1)[0];
         ball.vx = 0;
@@ -476,6 +479,7 @@
         this.drag = {
           active: true,
           pointerId: e.pointerId,
+          touch,
           mode: "carry",
           startX: pt.x,
           startY: pt.y,
@@ -486,13 +490,13 @@
           ball
         };
         try {
-          this.forestCanvas.setPointerCapture(e.pointerId);
+          this.forestStage.setPointerCapture(e.pointerId);
         } catch (_) {}
         return;
       }
 
       // 2. Check if grabbing the top ball off a snowman to reposition/restack
-      const manHit = this._findSnowmanTopAt(pt.x, pt.y);
+      const manHit = this._findSnowmanTopAt(pt.x, pt.y, touch);
       if (manHit) {
         const man = this.snowmen[manHit.index];
         const poppedR = man.radii.pop();
@@ -525,6 +529,7 @@
         this.drag = {
           active: true,
           pointerId: e.pointerId,
+          touch,
           mode: "carry",
           startX: pt.x,
           startY: pt.y,
@@ -535,16 +540,17 @@
           ball
         };
         try {
-          this.forestCanvas.setPointerCapture(e.pointerId);
+          this.forestStage.setPointerCapture(e.pointerId);
         } catch (_) {}
         return;
       }
 
       // 3. Otherwise, if pressing near the snowbank zone, start scooping/rolling a new snowball
-      if (pt.y >= groundY - 46 && pt.y <= this.forestH) {
+      if (pt.y >= (touch ? this.forestH - 60 : groundY - 46) && pt.y <= this.forestH) {
         this.drag = {
           active: true,
           pointerId: e.pointerId,
+          touch,
           mode: "scoop",
           startX: pt.x,
           startY: pt.y,
@@ -555,7 +561,7 @@
           ball: null
         };
         try {
-          this.forestCanvas.setPointerCapture(e.pointerId);
+          this.forestStage.setPointerCapture(e.pointerId);
         } catch (_) {}
       }
     }
@@ -566,6 +572,7 @@
 
       // Update cursor hint class when hovering interactive snow zone
       if (!this.drag.active) {
+        if (e.pointerType === "touch") return;
         const groundY = this.forestH - this.groundOffset;
         const colIdx = clamp(Math.round(pt.x / this.colStep), 0, Math.max(0, this.snowHeight.length - 1));
         const hasSnowHere = (this.snowHeight[colIdx] || 0) >= 1.2;
@@ -573,7 +580,7 @@
           this._findBallAt(pt.x, pt.y) !== -1 ||
           Boolean(this._findSnowmanTopAt(pt.x, pt.y)) ||
           (pt.y >= groundY - 38 && hasSnowHere);
-        this.forestCanvas.classList.toggle("is-snow-hot", overInteractive);
+        this.forestStage.classList.toggle("is-snow-hot", overInteractive);
         return;
       }
 
@@ -620,7 +627,7 @@
           // If dragging along the snowbank, roll & grow only when real snow is picked up; if lifting, carry!
           if (pt.y < surfaceY - b.r - 22) {
             this.drag.mode = "carry";
-            b.y = clamp(pt.y, b.r + 6, groundY - b.r);
+            b.y = clamp(pt.y - (this.drag.touch ? 24 : 0), b.r + 6, groundY - b.r);
           } else {
             if (scooped > 0.1) {
               b.r = Math.min(16, b.r + Math.min(stepDist * 0.065, scooped * 0.14));
@@ -631,7 +638,7 @@
       } else if (this.drag.mode === "carry" && this.drag.ball) {
         const b = this.drag.ball;
         b.x = clampedX;
-        b.y = clamp(pt.y, b.r + 6, groundY - b.r + 2);
+        b.y = clamp(pt.y - (this.drag.touch ? 24 : 0), b.r + 6, groundY - b.r + 2);
         // Rolling on ground while carrying also scoops real snow & grows only where snow exists
         const surfaceY = this._getSnowSurfaceY(b.x);
         if (Math.abs(b.y + b.r - surfaceY) < 6 && Math.abs(dx) > 1.5) {
@@ -647,7 +654,7 @@
     _handlePointerUp(e) {
       if (!this.drag.active || (this.drag.pointerId !== null && e.pointerId !== this.drag.pointerId)) return;
       try {
-        this.forestCanvas.releasePointerCapture(this.drag.pointerId);
+        this.forestStage.releasePointerCapture(this.drag.pointerId);
       } catch (_) {}
 
       const ball = this.drag.ball;
@@ -660,7 +667,7 @@
       if (!ball) return;
 
       // Attempt to stack onto an existing snowman or standalone snowball
-      if (this._tryStackBall(ball)) {
+      if (e.type === "pointerup" && this._tryStackBall(ball, this.drag.touch)) {
         return;
       }
 
@@ -674,7 +681,7 @@
 
     _handlePointerLeave() {
       if (!this.drag.active && this.forestCanvas) {
-        this.forestCanvas.classList.remove("is-snow-hot");
+        this.forestStage.classList.remove("is-snow-hot");
       }
     }
 
@@ -689,7 +696,7 @@
       this.drag.ball = null;
     }
 
-    _tryStackBall(ball) {
+    _tryStackBall(ball, touch) {
       // 1. Check stacking onto an existing snowman
       for (let i = 0; i < this.snowmen.length; i++) {
         const man = this.snowmen[i];
@@ -698,7 +705,7 @@
         const horizDist = Math.abs(ball.x - man.x);
         const vertDist = top ? Math.abs(ball.y - (top.y - top.r)) : 999;
 
-        if (horizDist <= Math.max(top.r + ball.r * 0.85, 24) && vertDist <= 58) {
+        if (horizDist <= Math.max(top.r + ball.r * 0.85, touch ? 33 : 24) && vertDist <= 58) {
           if (man.radii.length >= 3) {
             // 4th snowball shatters into a burst of pixel snow particles!
             this._spawnShatterBurst(man.x, top.y - top.r - 2, ball.r);
@@ -722,7 +729,7 @@
         const horizDist = Math.abs(ball.x - target.x);
         const vertDist = Math.abs(ball.y - target.y);
 
-        if (horizDist <= Math.max(target.r + ball.r * 0.85, 22) && vertDist <= target.r + ball.r + 36) {
+        if (horizDist <= Math.max(target.r + ball.r * 0.85, touch ? 31 : 22) && vertDist <= target.r + ball.r + (touch ? 48 : 36)) {
           this.snowballs.splice(i, 1);
           const baseR = clamp(Math.max(target.r, ball.r), 8, 16);
           const headR = clamp(Math.min(target.r, ball.r, baseR * 0.85), 6, 12.5);
@@ -830,12 +837,12 @@
     }
 
     _loop(now) {
-      if (!this.enabled || this.destroyed || !this.tabVisible) {
+      if (!this.enabled || this.destroyed || !this.tabVisible || (!this.heroVisible && !this.forestVisible)) {
         this.rafId = null;
         return;
       }
 
-      const active = this._isForestActive();
+      const active = this.forestVisible && this._isForestActive();
       // Idle throttling: ~33fps when calm snowfall only, full 60fps during interactive dragging/physics
       if (!active && now - this.lastIdleDraw < 30) {
         this.rafId = requestAnimationFrame(this._tick);
@@ -1300,12 +1307,13 @@
       if (this.toggleButton) {
         this.toggleButton.removeEventListener("click", this._onToggleClick);
       }
-      if (this.forestCanvas) {
-        this.forestCanvas.removeEventListener("pointerdown", this._onPointerDown);
-        this.forestCanvas.removeEventListener("pointermove", this._onPointerMove);
-        this.forestCanvas.removeEventListener("pointerup", this._onPointerUp);
-        this.forestCanvas.removeEventListener("pointercancel", this._onPointerUp);
-        this.forestCanvas.removeEventListener("pointerleave", this._onPointerLeave);
+      if (this.forestStage && this.forestCanvas) {
+        this.forestStage.removeEventListener("pointerdown", this._onPointerDown);
+        this.forestStage.removeEventListener("pointermove", this._onPointerMove);
+        this.forestStage.removeEventListener("pointerup", this._onPointerUp);
+        this.forestStage.removeEventListener("pointercancel", this._onPointerUp);
+        this.forestStage.removeEventListener("lostpointercapture", this._onPointerUp);
+        this.forestStage.removeEventListener("pointerleave", this._onPointerLeave);
       }
       if (this.heroObs) this.heroObs.disconnect();
       if (this.forestObs) this.forestObs.disconnect();

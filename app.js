@@ -9,7 +9,7 @@
 
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isTouchLike = window.matchMedia("(hover: none)").matches || window.matchMedia("(pointer: coarse)").matches;
-  const hasFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
 
   /* =========================================================================
      0. 写入页尾纯文本联系方式 & 轻量提示条
@@ -55,51 +55,22 @@
     window.open(url, "_blank", "noopener,noreferrer");
   }
 
-  /* =========================================================================
-     1. 桌面端自定义大号像素光标（箭头 <-> 像素手）
-     ========================================================================= */
-  const cursorEl = document.getElementById("pixel-cursor");
-  if (cursorEl && hasFinePointer) {
-    document.body.classList.add("custom-cursor-active");
-    let mouseX = -100;
-    let mouseY = -100;
-    let rafId = null;
-
-    function renderCursor() {
-      cursorEl.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
-      rafId = null;
+  // 只为可见场景安排下一帧。
+  function animateWhenVisible(element, draw) {
+    let frame = null;
+    function tick(now) {
+      draw(now);
+      frame = requestAnimationFrame(tick);
     }
-
-    document.addEventListener("mousemove", (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      if (!cursorEl.classList.contains("is-visible")) {
-        cursorEl.classList.add("is-visible");
-      }
-      const target = e.target;
-      const isSelectableText = target && target.closest && target.closest(".contact-value");
-      if (isSelectableText) {
-        cursorEl.classList.remove("is-visible");
-        return;
-      }
-      const interactive = target && target.closest && target.closest('[data-cursor="pointer"], a, button:not(:disabled)');
-      cursorEl.classList.toggle("is-pointer", Boolean(interactive));
-      if (!rafId) {
-        rafId = requestAnimationFrame(renderCursor);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        if (frame === null) frame = requestAnimationFrame(tick);
+      } else {
+        cancelAnimationFrame(frame);
+        frame = null;
       }
     });
-
-    document.addEventListener("mouseleave", () => {
-      cursorEl.classList.remove("is-visible");
-    });
-
-    document.addEventListener("mousedown", () => {
-      cursorEl.classList.add("is-pressed");
-    });
-
-    document.addEventListener("mouseup", () => {
-      cursorEl.classList.remove("is-pressed");
-    });
+    observer.observe(element);
   }
 
   /* =========================================================================
@@ -113,7 +84,7 @@
 
     let width = 0;
     let height = 0;
-    let isSectionVisible = true;
+    let nebula = [];
     let mouseX = -9999;
     let mouseY = -9999;
     let mouseActive = false;
@@ -151,15 +122,11 @@
       canvas.width = width;
       canvas.height = height;
       seedParticles();
+      nebula = cacheNebula();
     }
 
     resize();
     window.addEventListener("resize", resize, { passive: true });
-
-    const visObs = new IntersectionObserver((entries) => {
-      isSectionVisible = entries[0] ? entries[0].isIntersecting : false;
-    }, { threshold: 0.01 });
-    visObs.observe(sectionEl);
 
     function spawnSparkleBurst(x, y, count) {
       const colors = ["#ffe285", "#d9bfff", "#7dd3fc", "#ffb3dc", "#fffdf4"];
@@ -178,7 +145,7 @@
           color: colors[Math.floor(Math.random() * colors.length)]
         });
       }
-      if (sparkles.length > 160) sparkles.splice(0, sparkles.length - 160);
+      if (sparkles.length > 80) sparkles.splice(0, sparkles.length - 80);
     }
 
     sectionEl.addEventListener("mousemove", (e) => {
@@ -188,7 +155,7 @@
       mouseActive = true;
 
       const now = performance.now();
-      if (now - lastTrailAt > 16) {
+      if (now - lastTrailAt > 28) {
         lastTrailAt = now;
         const colors = ["#ffe285", "#d6b8ff", "#88d4ff", "#ffb8e0", "#fffdf4"];
         for (let k = 0; k < 2; k++) {
@@ -204,13 +171,13 @@
             color: colors[Math.floor(Math.random() * colors.length)]
           });
         }
-        if (sparkles.length > 160) sparkles.splice(0, sparkles.length - 160);
+        if (sparkles.length > 80) sparkles.splice(0, sparkles.length - 80);
       }
 
-      if (now - lastRippleAt > 70) {
+      if (now - lastRippleAt > 125) {
         lastRippleAt = now;
         ripples.push({ x: mouseX, y: mouseY, r: 12, maxR: 225, alpha: 0.82 });
-        if (ripples.length > 9) ripples.shift();
+        if (ripples.length > 4) ripples.shift();
       }
     }, { passive: true });
 
@@ -227,6 +194,7 @@
       const cy = e.clientY - rect.top;
       spawnSparkleBurst(cx, cy, 20);
       ripples.push({ x: cx, y: cy, r: 8, maxR: 280, alpha: 0.96 });
+      if (ripples.length > 4) ripples.shift();
     });
 
     function drawPixelPlus(x, y, arm, color, alpha) {
@@ -241,7 +209,7 @@
       ctx.fillRect(px, py - arm, 2, arm * 2 + 2);
     }
 
-    function drawNebulaDots(t) {
+    function cacheNebula() {
       const clusters = theme === "hero"
         ? [
             { x: width * 0.13, y: height * 0.25, r: 220, rgb: "136, 108, 255" },
@@ -254,157 +222,166 @@
             { x: width * 0.18, y: height * 0.24, r: 175, rgb: "245, 192, 82" }
           ];
       const step = 15;
-      clusters.forEach((cl, idx) => {
-        const breathe = 0.76 + Math.sin(t * 0.0014 + idx * 1.9) * 0.24;
+      return clusters.map((cl) => {
         const x0 = Math.max(0, Math.floor((cl.x - cl.r) / step) * step);
         const x1 = Math.min(width, cl.x + cl.r);
         const y0 = Math.max(0, Math.floor((cl.y - cl.r) / step) * step);
         const y1 = Math.min(height, cl.y + cl.r);
+        const tile = document.createElement("canvas");
+        tile.width = Math.ceil(x1 - x0) + 7;
+        tile.height = Math.ceil(y1 - y0) + 7;
+        const brush = tile.getContext("2d");
+        brush.fillStyle = `rgb(${cl.rgb})`;
         for (let y = y0; y <= y1; y += step) {
           for (let x = x0; x <= x1; x += step) {
             const d = Math.hypot(x - cl.x, y - cl.y);
             if (d > cl.r) continue;
             const norm = 1 - d / cl.r;
             const dot = Math.max(2, Math.round(norm * 6.5));
-            ctx.fillStyle = `rgba(${cl.rgb}, ${(norm * norm * 0.58 * breathe).toFixed(3)})`;
-            ctx.fillRect(x, y, dot, dot);
+            brush.globalAlpha = norm * norm * 0.58;
+            brush.fillRect(x - x0, y - y0, dot, dot);
           }
         }
+        return { tile, x0, y0 };
       });
     }
 
-    let lastTime = performance.now();
+    function drawNebulaDots(t) {
+      nebula.forEach(({ tile, x0, y0 }, idx) => {
+        ctx.globalAlpha = 0.76 + Math.sin(t * 0.0014 + idx * 1.9) * 0.24;
+        ctx.drawImage(tile, x0, y0);
+      });
+      ctx.globalAlpha = 1;
+    }
 
+    let lastTime = performance.now();
     function tick(now) {
+      const active = sparkles.length || ripples.length || shootingStars.length;
+      if (now - lastTime < (active ? 15 : 32)) return;
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
+      ctx.clearRect(0, 0, width, height);
 
-      if (isSectionVisible) {
-        ctx.clearRect(0, 0, width, height);
+      // 1) 四角饱满彩色星云点阵
+      drawNebulaDots(now);
 
-        // 1) 四角饱满彩色星云点阵
-        drawNebulaDots(now);
+      // 2) 光标柔和魔法光晕（鼠标移到哪夜空就亮到哪）
+      if (mouseActive) {
+        const glow = ctx.createRadialGradient(mouseX, mouseY, 0, mouseX, mouseY, 165);
+        glow.addColorStop(0, "rgba(214, 184, 255, 0.24)");
+        glow.addColorStop(0.45, "rgba(245, 198, 92, 0.1)");
+        glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(mouseX - 165, mouseY - 165, 330, 330);
+      }
 
-        // 2) 光标柔和魔法光晕（鼠标移到哪夜空就亮到哪）
-        if (mouseActive) {
-          const glow = ctx.createRadialGradient(mouseX, mouseY, 0, mouseX, mouseY, 165);
-          glow.addColorStop(0, "rgba(214, 184, 255, 0.24)");
-          glow.addColorStop(0.45, "rgba(245, 198, 92, 0.1)");
-          glow.addColorStop(1, "rgba(0, 0, 0, 0)");
-          ctx.fillStyle = glow;
-          ctx.fillRect(mouseX - 165, mouseY - 165, 330, 330);
+      // 3) 常驻闪烁像素星空
+      for (let i = 0; i < stars.length; i++) {
+        const st = stars[i];
+        const a = 0.3 + (0.5 + 0.5 * Math.sin(now * 0.001 * st.speed + st.phase)) * 0.7;
+        if (st.isPlus) {
+          drawPixelPlus(st.x, st.y, st.plusArm, st.color, a * 0.92);
+        } else {
+          ctx.globalAlpha = a;
+          ctx.fillStyle = st.color;
+          ctx.fillRect(Math.round(st.x), Math.round(st.y), st.size, st.size);
         }
+      }
+      ctx.globalAlpha = 1;
 
-        // 3) 常驻闪烁像素星空
-        for (let i = 0; i < stars.length; i++) {
-          const st = stars[i];
-          const a = 0.3 + (0.5 + 0.5 * Math.sin(now * 0.001 * st.speed + st.phase)) * 0.7;
-          if (st.isPlus) {
-            drawPixelPlus(st.x, st.y, st.plusArm, st.color, a * 0.92);
-          } else {
-            ctx.globalAlpha = a;
-            ctx.fillStyle = st.color;
-            ctx.fillRect(Math.round(st.x), Math.round(st.y), st.size, st.size);
-          }
+      // 4) 更清晰的高亮像素流星
+      if (now > nextMeteorAt) {
+        nextMeteorAt = now + 2200 + Math.random() * 2400;
+        shootingStars.push({
+          x: width * (0.28 + Math.random() * 0.65),
+          y: height * (0.05 + Math.random() * 0.28),
+          vx: -540 - Math.random() * 200,
+          vy: 190 + Math.random() * 90,
+          life: 1
+        });
+      }
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const m = shootingStars[i];
+        m.x += m.vx * dt;
+        m.y += m.vy * dt;
+        m.life -= dt * 1.05;
+        if (m.life <= 0) {
+          shootingStars.splice(i, 1);
+          continue;
         }
-        ctx.globalAlpha = 1;
+        drawPixelPlus(m.x, m.y, 5, "#fff2b2", m.life);
+        for (let k = 1; k < 14; k++) {
+          const frac = 1 - k / 14;
+          const tx = m.x - m.vx * 0.013 * k;
+          const ty = m.y - m.vy * 0.013 * k;
+          const sz = Math.max(2, Math.round(5 * frac));
+          ctx.fillStyle = k < 4
+            ? `rgba(255, 232, 148, ${(m.life * frac * 0.95).toFixed(3)})`
+            : `rgba(195, 164, 255, ${(m.life * frac * 0.85).toFixed(3)})`;
+          ctx.fillRect(Math.round(tx), Math.round(ty), sz, sz);
+        }
+      }
+      ctx.globalAlpha = 1;
 
-        // 4) 更清晰的高亮像素流星
-        if (now > nextMeteorAt) {
-          nextMeteorAt = now + 2200 + Math.random() * 2400;
-          shootingStars.push({
-            x: width * (0.28 + Math.random() * 0.65),
-            y: height * (0.05 + Math.random() * 0.28),
-            vx: -540 - Math.random() * 200,
-            vy: 190 + Math.random() * 90,
-            life: 1
-          });
+      // 5) 高亮三色渐变像素涟漪
+      const CELL = 24;
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.r += 276 * dt;
+        rp.alpha *= 0.945 ** (dt * 60);
+        if (rp.r >= rp.maxR || rp.alpha < 0.015) {
+          ripples.splice(i, 1);
+          continue;
         }
-        for (let i = shootingStars.length - 1; i >= 0; i--) {
-          const m = shootingStars[i];
-          m.x += m.vx * dt;
-          m.y += m.vy * dt;
-          m.life -= dt * 1.05;
-          if (m.life <= 0) {
-            shootingStars.splice(i, 1);
-            continue;
-          }
-          drawPixelPlus(m.x, m.y, 5, "#fff2b2", m.life);
-          for (let k = 1; k < 14; k++) {
-            const frac = 1 - k / 14;
-            const tx = m.x - m.vx * 0.013 * k;
-            const ty = m.y - m.vy * 0.013 * k;
-            const sz = Math.max(2, Math.round(5 * frac));
-            ctx.fillStyle = k < 4
-              ? `rgba(255, 232, 148, ${(m.life * frac * 0.95).toFixed(3)})`
-              : `rgba(195, 164, 255, ${(m.life * frac * 0.85).toFixed(3)})`;
-            ctx.fillRect(Math.round(tx), Math.round(ty), sz, sz);
-          }
-        }
-        ctx.globalAlpha = 1;
-
-        // 5) 高亮三色渐变像素涟漪
-        const CELL = 24;
-        for (let i = ripples.length - 1; i >= 0; i--) {
-          const rp = ripples[i];
-          rp.r += 4.6;
-          rp.alpha *= 0.945;
-          if (rp.r >= rp.maxR || rp.alpha < 0.015) {
-            ripples.splice(i, 1);
-            continue;
-          }
-          const minCol = Math.max(0, Math.floor((rp.x - rp.r - CELL) / CELL));
-          const maxCol = Math.min(Math.ceil(width / CELL), Math.ceil((rp.x + rp.r + CELL) / CELL));
-          const minRow = Math.max(0, Math.floor((rp.y - rp.r - CELL) / CELL));
-          const maxRow = Math.min(Math.ceil(height / CELL), Math.ceil((rp.y + rp.r + CELL) / CELL));
-          for (let row = minRow; row <= maxRow; row++) {
-            for (let col = minCol; col <= maxCol; col++) {
-              const cx = col * CELL + CELL * 0.5;
-              const cy = row * CELL + CELL * 0.5;
-              const dist = Math.hypot(cx - rp.x, cy - rp.y);
-              const band = Math.abs(dist - rp.r);
-              if (band < 20) {
-                const strength = (1 - band / 20) * rp.alpha;
-                const ratio = rp.r / rp.maxR;
-                const rgb = ratio < 0.35
-                  ? "255, 214, 102"
-                  : ratio < 0.7
-                    ? "198, 158, 255"
-                    : "110, 198, 255";
-                ctx.fillStyle = `rgba(${rgb}, ${strength.toFixed(3)})`;
-                ctx.fillRect(col * CELL + 4, row * CELL + 4, CELL - 8, CELL - 8);
-              }
+        const minCol = Math.max(0, Math.floor((rp.x - rp.r - CELL) / CELL));
+        const maxCol = Math.min(Math.ceil(width / CELL), Math.ceil((rp.x + rp.r + CELL) / CELL));
+        const minRow = Math.max(0, Math.floor((rp.y - rp.r - CELL) / CELL));
+        const maxRow = Math.min(Math.ceil(height / CELL), Math.ceil((rp.y + rp.r + CELL) / CELL));
+        for (let row = minRow; row <= maxRow; row++) {
+          for (let col = minCol; col <= maxCol; col++) {
+            const cx = col * CELL + CELL * 0.5;
+            const cy = row * CELL + CELL * 0.5;
+            const dist = Math.hypot(cx - rp.x, cy - rp.y);
+            const band = Math.abs(dist - rp.r);
+            if (band < 20) {
+              const strength = (1 - band / 20) * rp.alpha;
+              const ratio = rp.r / rp.maxR;
+              const rgb = ratio < 0.35
+                ? "255, 214, 102"
+                : ratio < 0.7
+                  ? "198, 158, 255"
+                  : "110, 198, 255";
+              ctx.fillStyle = `rgba(${rgb}, ${strength.toFixed(3)})`;
+              ctx.fillRect(col * CELL + 4, row * CELL + 4, CELL - 8, CELL - 8);
             }
           }
         }
-
-        // 6) 浓郁星尘像素拖尾 & 点击星花爆发
-        for (let i = sparkles.length - 1; i >= 0; i--) {
-          const sp = sparkles[i];
-          sp.x += sp.vx * dt;
-          sp.y += sp.vy * dt;
-          sp.vx *= 0.98;
-          sp.vy *= 0.98;
-          sp.life -= sp.decay * dt;
-          if (sp.life <= 0) {
-            sparkles.splice(i, 1);
-            continue;
-          }
-          if (sp.isPlus) {
-            drawPixelPlus(sp.x, sp.y, sp.size >= 5 ? 4 : 3, sp.color, sp.life);
-          } else {
-            ctx.globalAlpha = sp.life;
-            ctx.fillStyle = sp.color;
-            ctx.fillRect(Math.round(sp.x), Math.round(sp.y), sp.size, sp.size);
-          }
-        }
-        ctx.globalAlpha = 1;
       }
 
-      requestAnimationFrame(tick);
+      // 6) 浓郁星尘像素拖尾 & 点击星花爆发
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const sp = sparkles[i];
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.vx *= 0.98;
+        sp.vy *= 0.98;
+        sp.life -= sp.decay * dt;
+        if (sp.life <= 0) {
+          sparkles.splice(i, 1);
+          continue;
+        }
+        if (sp.isPlus) {
+          drawPixelPlus(sp.x, sp.y, sp.size >= 5 ? 4 : 3, sp.color, sp.life);
+        } else {
+          ctx.globalAlpha = sp.life;
+          ctx.fillStyle = sp.color;
+          ctx.fillRect(Math.round(sp.x), Math.round(sp.y), sp.size, sp.size);
+        }
+      }
+      ctx.globalAlpha = 1;
     }
 
-    requestAnimationFrame(tick);
+    animateWhenVisible(sectionEl, tick);
   }
 
   initNightSkyCanvas("hero-ripple-canvas", document.getElementById("hero"), "hero");
@@ -1220,7 +1197,6 @@
       }
 
       renderRabbit();
-      requestAnimationFrame(tick);
     }
 
     // 桌宠 Yami 掉进森林小路时，惊动小白兔跑进最近的树/草丛
@@ -1233,7 +1209,7 @@
     });
 
     renderRabbit();
-    requestAnimationFrame(tick);
+    animateWhenVisible(stage, tick);
   })();
 
   /* =========================================================================
