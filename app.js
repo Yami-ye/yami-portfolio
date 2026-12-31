@@ -1261,6 +1261,7 @@
       stationCards.forEach((card, i) => {
         const pos = getPos(i, activeIdx);
         card.dataset.pos = pos;
+        card.querySelectorAll("button").forEach(btn => btn.tabIndex = pos === "0" ? 0 : -1);
         card.classList.toggle("is-active", pos === "0");
         card.setAttribute("aria-hidden", String(pos !== "0"));
       });
@@ -1272,6 +1273,7 @@
         if (descEl && activeCard.dataset.desc) descEl.textContent = activeCard.dataset.desc;
       }
 
+      renderJournal(activeIdx);
       const counterHTML = formatCounter(activeIdx);
       if (counterDesktop) counterDesktop.innerHTML = counterHTML;
       if (counterMobile) counterMobile.innerHTML = counterHTML;
@@ -1362,7 +1364,7 @@
     stageEl.addEventListener(
       "touchstart",
       (e) => {
-        if (e.touches.length !== 1) return;
+        if (e.target.closest("#cat-gallery-wrap") || e.touches.length !== 1) return;
         touchStartX = e.touches[0].clientX;
         touchStartY = e.touches[0].clientY;
       },
@@ -1372,7 +1374,7 @@
     stageEl.addEventListener(
       "touchend",
       (e) => {
-        if (e.changedTouches.length !== 1) return;
+        if (e.target.closest("#cat-gallery-wrap") || e.changedTouches.length !== 1) return;
         const dx = e.changedTouches[0].clientX - touchStartX;
         const dy = e.changedTouches[0].clientY - touchStartY;
         if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
@@ -2091,8 +2093,31 @@
 
     const CAT_TOTAL = 18;
     const catPaths = Array.from({ length: CAT_TOTAL }, (_, i) => `cats/cat-${String(i + 1).padStart(2, "0")}.jpg`);
-    const cfCards = Array.from(cfStage.querySelectorAll(".cat-cf-card"));
+    const template = document.getElementById("cat-card-template");
+    const wrap = i => (i % CAT_TOTAL + CAT_TOTAL) % CAT_TOTAL;
+    const frameLabel = i => "#" + String(i + 1).padStart(2, "0");
+    // 每张底片始终使用自己的图片和编号，只改变它在画廊中的位置。
+    const cfCards = catPaths.map((src, i) => {
+      const card = template.content.firstElementChild.cloneNode(true);
+      const img = card.querySelector("img");
+      card.querySelector(".cat-cf-stamp").textContent = frameLabel(i);
+      cfStage.append(card);
+      let ready;
+      function load() {
+        if (!ready) {
+          img.src = src;
+          ready = img.decode().catch(() => {
+            ready = null;
+            return false;
+          });
+        }
+        return ready;
+      }
+      return { card, img, load };
+    });
     let catIdx = 0;
+    let requested = 0;
+    let revision = 0;
 
     function openCatLightbox(idx) {
       if (!catModal || !catModalImg) return;
@@ -2114,84 +2139,92 @@
     if (catModalClose) catModalClose.addEventListener("click", closeCatLightbox);
     if (catModalBackdrop) catModalBackdrop.addEventListener("click", closeCatLightbox);
 
-    function syncCoverflow() {
-      cfCards.forEach((card) => {
-        const slot = Number(card.dataset.slot);
-        const idx = ((catIdx + slot) % CAT_TOTAL + CAT_TOTAL) % CAT_TOTAL;
-        const img = card.querySelector("img");
-        const stamp = card.querySelector(".cat-cf-stamp");
-        if (img) {
-          img.src = catPaths[idx];
-          img.alt = slot === 0 ? `Yami 收集的猫咪美照第 ${idx + 1} 张` : "";
-        }
-        if (stamp) {
-          stamp.textContent = `#${String(idx + 1).padStart(2, "0")}`;
+    async function showFrame(index) {
+      requested = wrap(index);
+      const turn = ++revision;
+      const slots = [-2, -1, 0, 1, 2].map(offset => wrap(requested + offset));
+      const loaded = await Promise.all(slots.map(i => cfCards[i].load()));
+      // 连续输入按目标位置累加，过期的加载结果不能覆盖最后一次操作。
+      if (turn !== revision) return;
+      if (loaded.includes(false)) {
+        requested = catIdx;
+        if (cfCounter) cfCounter.textContent = "加载失败，点击箭头重试";
+        return;
+      }
+      catIdx = requested;
+      cfCards.forEach(({ card, img }, i) => {
+        const pos = slots.indexOf(i);
+        if (pos === -1) {
+          delete card.dataset.slot;
+        } else {
+          card.dataset.slot = String(pos - 2);
+          img.alt = pos === 2 ? `Yami 收集的猫咪美照第 ${i + 1} 张` : "";
         }
       });
-      if (cfCounter) {
-        cfCounter.textContent = `#${String(catIdx + 1).padStart(2, "0")} / ${CAT_TOTAL}`;
-      }
+      if (cfCounter) cfCounter.textContent = `${frameLabel(catIdx)} / ${CAT_TOTAL}`;
+      // 只提前解码两侧即将进入画面的照片。
+      cfCards[wrap(catIdx - 3)].load();
+      cfCards[wrap(catIdx + 3)].load();
     }
 
     function stepCoverflow(delta) {
-      catIdx = ((catIdx + delta) % CAT_TOTAL + CAT_TOTAL) % CAT_TOTAL;
-      syncCoverflow();
+      showFrame(requested + delta);
     }
 
-    cfCards.forEach((card) => {
+    let pointer = null;
+    let startX = 0;
+    let dragged = false;
+    cfCards.forEach(({ card }, i) => {
       card.addEventListener("click", () => {
-        if (cfDragged) return;
-        const slot = Number(card.dataset.slot);
-        if (slot === 0) {
-          openCatLightbox(catIdx);
-        } else {
-          stepCoverflow(slot);
-        }
+        if (dragged) return;
+        if (i === catIdx) openCatLightbox(i);
+        else showFrame(i);
       });
     });
     if (cfPrev) cfPrev.addEventListener("click", () => stepCoverflow(-1));
     if (cfNext) cfNext.addEventListener("click", () => stepCoverflow(1));
 
-    let cfDown = false;
-    let cfDragged = false;
-    let cfStartX = 0;
-    let cfDeltaX = 0;
-
     cfStage.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0 && e.pointerType === "mouse") return;
-      cfDown = true;
-      cfDragged = false;
-      cfStartX = e.clientX;
-      cfDeltaX = 0;
-      cfStage.classList.add("is-dragging");
-      try { cfStage.setPointerCapture(e.pointerId); } catch (_) {}
+      if (!e.isPrimary || e.button !== 0 || pointer !== null) return;
+      pointer = e.pointerId;
+      dragged = false;
+      startX = e.clientX;
+      const target = e.target.closest(".cat-cf-card") || cfStage;
+      target.setPointerCapture(pointer);
       e.stopPropagation();
     });
 
     cfStage.addEventListener("pointermove", (e) => {
-      if (!cfDown) return;
-      cfDeltaX = e.clientX - cfStartX;
-      if (Math.abs(cfDeltaX) > 6) cfDragged = true;
-      const clamped = Math.max(-120, Math.min(120, cfDeltaX));
-      cfStage.style.setProperty("--drag-x", `${clamped}px`);
+      if (pointer !== e.pointerId) return;
+      const dx = e.clientX - startX;
+      if (!dragged && Math.abs(dx) <= 6) return;
+      dragged = true;
+      cfStage.classList.add("is-dragging");
+      cfStage.style.setProperty("--drag-x", `${Math.max(-120, Math.min(120, dx))}px`);
     });
 
     function finishCfDrag(e) {
-      if (!cfDown) return;
-      cfDown = false;
+      if (pointer !== e.pointerId) return;
+      pointer = null;
       cfStage.classList.remove("is-dragging");
-      cfStage.style.setProperty("--drag-x", "0px");
-      try { cfStage.releasePointerCapture(e.pointerId); } catch (_) {}
-      if (Math.abs(cfDeltaX) > 36) {
-        stepCoverflow(cfDeltaX < 0 ? 1 : -1);
+      cfStage.style.removeProperty("--drag-x");
+      const dx = e.clientX - startX;
+      if (e.type === "pointerup" && Math.abs(dx) > 36) {
+        dragged = true;
+        stepCoverflow(dx < 0 ? 1 : -1);
       }
-      setTimeout(() => { cfDragged = false; }, 30);
     }
 
     cfStage.addEventListener("pointerup", finishCfDrag);
     cfStage.addEventListener("pointercancel", finishCfDrag);
+    cfStage.addEventListener("lostpointercapture", finishCfDrag);
 
     window.addEventListener("yami-cat-next-photo", () => stepCoverflow(1));
-    syncCoverflow();
+    const nearby = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      nearby.disconnect();
+      if (!revision) showFrame(0);
+    }, { rootMargin: "350px" });
+    nearby.observe(cfStage);
   })();
 })();

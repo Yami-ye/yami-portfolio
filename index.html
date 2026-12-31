@@ -8,6 +8,7 @@
   <link rel="icon" type="image/png" href="sprites/favicon.png?v=2" />
   <link rel="apple-touch-icon" href="sprites/favicon.png?v=2" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="journal.css" />
 </head>
 <body>
   <!-- 隐藏 SVG 光学色散滤镜（供 3D 滚筒上下/左右相邻展柜复刻 OLIVERA 镜头红蓝彩边） -->
@@ -51,8 +52,8 @@
 
       <!-- 夜空像素星月与云朵装饰 -->
       <div class="hero-sky-decor" aria-hidden="true">
-        <img src="sprites/hero-moon.png" alt="" class="sky-moon" />
-        <img src="sprites/hero-cloud-sm.png" alt="" class="sky-cloud-sm" />
+        <img src="sprites/hero-moon.webp" alt="" class="sky-moon" />
+        <img src="sprites/hero-cloud-sm.webp" alt="" class="sky-cloud-sm" />
         <span class="sky-sparkle sp-1">✦</span>
         <span class="sky-sparkle sp-2">✦</span>
         <span class="sky-sparkle sp-3">✦</span>
@@ -62,15 +63,15 @@
       <div class="hero-inner">
         <!-- 手机端完整 Yami 标题（Ya + mi 紧拼，保留星轨与金星） -->
         <div class="hero-title-mobile" aria-hidden="true">
-          <span class="hero-char-mask"><img src="sprites/hero-ya.png" alt="" class="hero-word-img hero-ya-mobile" style="--i:0" /></span>
-          <span class="hero-char-mask"><img src="sprites/hero-mi.png" alt="" class="hero-word-img hero-mi-mobile" style="--i:1" /></span>
+          <span class="hero-char-mask"><img src="sprites/hero-ya.webp" alt="" class="hero-word-img hero-ya-mobile" style="--i:0" /></span>
+          <span class="hero-char-mask"><img src="sprites/hero-mi.webp" alt="" class="hero-word-img hero-mi-mobile" style="--i:1" /></span>
         </div>
 
         <!-- 桌面端 Ya [人物 + 紫色光环 + 小书小掌机] mi 横排主舞台 -->
         <div class="hero-stage">
           <div class="hero-letters hero-letters-left" aria-hidden="true">
             <span class="hero-char-mask">
-              <img src="sprites/hero-ya.png" alt="" class="hero-word-img hero-ya-img" style="--i:0" />
+              <img src="sprites/hero-ya.webp" alt="" class="hero-word-img hero-ya-img" style="--i:0" />
             </span>
           </div>
 
@@ -92,15 +93,15 @@
               >
                 <span class="character-sprite-wrap">
                   <!-- 静止/悬停使用的完整原图 -->
-                  <img src="sprites/yami-idle.png" alt="叶敏像素形象，戴蓝星月巫师帽和圆框眼镜" class="char-img char-idle" />
-                  <img src="sprites/yami-smile.png" alt="" class="char-img char-smile" aria-hidden="true" />
+                  <img src="sprites/yami-idle.webp" alt="叶敏像素形象，戴蓝星月巫师帽和圆框眼镜" class="char-img char-idle" />
+                  <img src="sprites/yami-smile.webp" alt="" class="char-img char-smile" aria-hidden="true" />
                   <!-- 进场跳跃瞬间专用：手部与脚部分层动作骨架 -->
                   <span class="char-rig" aria-hidden="true">
-                    <img src="sprites/yami-rig-leg-l.png" alt="" class="rig-part rig-leg-l" />
-                    <img src="sprites/yami-rig-leg-r.png" alt="" class="rig-part rig-leg-r" />
-                    <img src="sprites/yami-rig-arm-l.png" alt="" class="rig-part rig-arm-l" />
-                    <img src="sprites/yami-rig-arm-r.png" alt="" class="rig-part rig-arm-r" />
-                    <img src="sprites/yami-rig-torso.png" alt="" class="rig-part rig-torso" />
+                    <img src="sprites/yami-rig-leg-l.webp" alt="" class="rig-part rig-leg-l" />
+                    <img src="sprites/yami-rig-leg-r.webp" alt="" class="rig-part rig-leg-r" />
+                    <img src="sprites/yami-rig-arm-l.webp" alt="" class="rig-part rig-arm-l" />
+                    <img src="sprites/yami-rig-arm-r.webp" alt="" class="rig-part rig-arm-r" />
+                    <img src="sprites/yami-rig-torso.webp" alt="" class="rig-part rig-torso" />
                   </span>
                 </span>
               </button>
@@ -117,13 +118,13 @@
               data-cursor="pointer"
               aria-label="点击小掌机打开叶敏的个人小游戏封面"
             >
-              <img src="sprites/hero-books-console.png" alt="像素小书与爱心小掌机" class="hero-books-console-img" />
+              <img src="sprites/hero-books-console.webp" alt="像素小书与爱心小掌机" class="hero-books-console-img" />
             </button>
           </div>
 
           <div class="hero-letters hero-letters-right" aria-hidden="true">
             <span class="hero-char-mask">
-              <img src="sprites/hero-mi.png" alt="" class="hero-word-img hero-mi-img" style="--i:1" />
+              <img src="sprites/hero-mi.webp" alt="" class="hero-word-img hero-mi-img" style="--i:1" />
             </span>
           </div>
         </div>
@@ -141,34 +142,34 @@
               aria-controls="gym-gear-tray"
               aria-label="浅绿色运动包，点击展开或收起五项运动装备"
             >
-              <img src="sprites/sport-bag.png" alt="浅绿色像素运动包" class="gym-bag-img" />
+              <img src="sprites/sport-bag.webp" alt="浅绿色像素运动包" class="gym-bag-img" />
             </button>
 
             <!-- 无框无标签：装备从包口抛物线掉落散落一地；手机端自动按两排落定在包下方 -->
             <div class="gym-gear-tray" id="gym-gear-tray" aria-label="运动装备">
               <div class="gear-row gear-row-top">
                 <div class="gear-piece piece-tennis-racket">
-                  <img src="sprites/sport-tennis-racket.png" alt="网球拍" class="gear-sprite" />
+                  <img src="sprites/sport-tennis-racket.webp" alt="网球拍" class="gear-sprite" />
                 </div>
                 <div class="gear-piece piece-tennis-ball">
-                  <img src="sprites/sport-tennis-ball.png" alt="网球" class="gear-sprite" />
+                  <img src="sprites/sport-tennis-ball.webp" alt="网球" class="gear-sprite" />
                 </div>
                 <div class="gear-piece piece-badminton-racket">
-                  <img src="sprites/sport-badminton-racket.png" alt="羽毛球拍" class="gear-sprite" />
+                  <img src="sprites/sport-badminton-racket.webp" alt="羽毛球拍" class="gear-sprite" />
                 </div>
                 <div class="gear-piece piece-shuttlecock">
-                  <img src="sprites/sport-shuttlecock.png" alt="羽毛球" class="gear-sprite" />
+                  <img src="sprites/sport-shuttlecock.webp" alt="羽毛球" class="gear-sprite" />
                 </div>
               </div>
               <div class="gear-row gear-row-bottom">
                 <div class="gear-piece piece-goggles">
-                  <img src="sprites/sport-goggles.png" alt="泳镜" class="gear-sprite" />
+                  <img src="sprites/sport-goggles.webp" alt="泳镜" class="gear-sprite" />
                 </div>
                 <div class="gear-piece piece-dumbbell">
-                  <img src="sprites/sport-dumbbell.png" alt="哑铃" class="gear-sprite" />
+                  <img src="sprites/sport-dumbbell.webp" alt="哑铃" class="gear-sprite" />
                 </div>
                 <div class="gear-piece piece-climbing">
-                  <img src="sprites/sport-climbing-shoe.png" alt="攀岩鞋" class="gear-sprite" />
+                  <img src="sprites/sport-climbing-shoe.webp" alt="攀岩鞋" class="gear-sprite" />
                 </div>
               </div>
             </div>
@@ -188,11 +189,11 @@
               aria-label="灰白猫年糕正在蜷睡，点击唤醒年糕"
             >
               <span class="cat-frames">
-                <img src="sprites/cat-sleep.png" alt="蜷睡的灰白猫年糕" class="cat-img is-active" data-frame="sleep" />
-                <img src="sprites/cat-awake.png" alt="刚睡醒眯眼的年糕" class="cat-img" data-frame="awake" />
-                <img src="sprites/cat-yawn.png" alt="正在打哈欠的年糕" class="cat-img" data-frame="yawn" />
-                <img src="sprites/cat-knead-1.png" alt="左爪踩奶的年糕" class="cat-img" data-frame="knead1" />
-                <img src="sprites/cat-knead-2.png" alt="右爪踩奶的年糕" class="cat-img" data-frame="knead2" />
+                <img src="sprites/cat-sleep.webp" alt="蜷睡的灰白猫年糕" class="cat-img is-active" data-frame="sleep" />
+                <img src="sprites/cat-awake.webp" alt="刚睡醒眯眼的年糕" class="cat-img" data-frame="awake" />
+                <img src="sprites/cat-yawn.webp" alt="正在打哈欠的年糕" class="cat-img" data-frame="yawn" />
+                <img src="sprites/cat-knead-1.webp" alt="左爪踩奶的年糕" class="cat-img" data-frame="knead1" />
+                <img src="sprites/cat-knead-2.webp" alt="右爪踩奶的年糕" class="cat-img" data-frame="knead2" />
               </span>
               <span class="cat-zzz" id="cat-zzz" aria-hidden="true">z Z</span>
             </button>
@@ -209,7 +210,7 @@
             <span class="tagline-star" aria-hidden="true">✦</span>
             <span class="tagline-line tagline-line-r" aria-hidden="true"></span>
           </div>
-          <p class="hero-identity">叶敏 · 北邮硕士 · 2027 届</p>
+          <p class="hero-identity">叶敏 · 北邮硕士 · 2027 届　/　3 段实习 · 1 款独立游戏</p>
           <a href="#experience" id="btn-see-experience" class="hero-scroll-chevrons" data-cursor="pointer" aria-label="向下查看实习经历">
             <svg width="24" height="22" viewBox="0 0 24 22" fill="none" aria-hidden="true">
               <path d="M4 4L12 11L20 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" />
@@ -245,9 +246,9 @@
         </div>
 
         <div class="handheld-device hero-handheld-device" id="hero-handheld-device">
-          <img src="sprites/prop-handheld.png" alt="复古像素横向掌机" class="handheld-shell" />
+          <img src="sprites/prop-handheld.webp" alt="复古像素横向掌机" class="handheld-shell" />
           <div class="handheld-screen is-on" id="hero-handheld-screen">
-            <img src="sprites/game-brain.png" alt="脑子滚、僵尸追个人小游戏封面" class="handheld-screen-art" />
+            <img src="sprites/game-brain.webp" alt="脑子滚、僵尸追个人小游戏封面" class="handheld-screen-art" />
             <div class="screen-scanlines" aria-hidden="true"></div>
             <div class="screen-overlay-bar">
               <span class="screen-game-name">脑子滚、僵尸追</span>
@@ -471,9 +472,12 @@
               <span class="olivera-eyebrow" id="olivera-eyebrow">01 · 内容激励 · KUAISHOU</span>
               <h2 class="olivera-company" id="olivera-company">快手</h2>
               <p class="olivera-role" id="olivera-role">内容策略运营（王者荣耀）</p>
+              <h3 id="question"></h3>
               <p class="olivera-desc" id="olivera-desc">
                 我在快手做王者荣耀创作者运营，通过投稿激励和作者召回，鼓励创作者持续产出好作品，让游戏内容社区更活跃。
               </p>
+              <div id="evidence"></div>
+              <div id="actions"></div>
             </div>
 
             <!-- 5 站像素路线进度点（桌面与手机共用，串联 01→05 成长故事线） -->
@@ -495,7 +499,7 @@
               </button>
               <span class="route-dot-line" aria-hidden="true"></span>
               <button type="button" class="route-dot-btn" data-jump="4" data-cursor="pointer" aria-label="第 5 站：灵感吸猫">
-                <span class="route-dot"></span><span class="route-dot-label">吸猫</span>
+                <span class="route-dot"></span><span class="route-dot-label">生活</span>
               </button>
             </div>
 
@@ -558,7 +562,7 @@
                     aria-label="快手王者荣耀剪辑手机，点击重播剪辑与发布动画"
                   >
                     <span class="phone-wrap">
-                      <img src="sprites/prop-phone.png" alt="像素风手机游戏剪辑界面" class="prop-img phone-img" />
+                      <img src="sprites/prop-phone.webp" alt="像素风手机游戏剪辑界面" class="prop-img phone-img" />
                       <span class="phone-timeline-track" aria-hidden="true">
                         <span class="phone-playhead"></span>
                       </span>
@@ -582,7 +586,7 @@
                 data-desc="我做墨西哥外卖用户增长，研究优惠券发给谁、什么时候发，能带来更多订单。"
               >
                 <div class="showcase-corner-meta" aria-hidden="true">
-                  <span>02 / DIDI FOOD MX</span>
+                  <span>02 / DIDI GROCERY · MX</span>
                   <span>USER GROWTH</span>
                 </div>
                 <div class="station-prop-col">
@@ -594,8 +598,8 @@
                     aria-label="滴滴墨西哥外卖袋与优惠券，点击重播优惠券飘落动画"
                   >
                     <span class="didi-wrap">
-                      <img src="sprites/prop-bag-food.png" alt="像素风热食外卖纸袋" class="prop-img didi-bag-img" />
-                      <img src="sprites/prop-coupon.png" alt="复古像素橙色外卖优惠券" class="prop-img didi-coupon-img" />
+                      <img src="sprites/prop-bag-food.webp" alt="像素风热食外卖纸袋" class="prop-img didi-bag-img" />
+                      <img src="sprites/prop-coupon.webp" alt="复古像素橙色外卖优惠券" class="prop-img didi-coupon-img" />
                     </span>
                     <span class="replay-hint">点击重播</span>
                   </button>
@@ -622,7 +626,7 @@
                   <div class="avia-console-group" id="avia-console-group" tabindex="-1">
                     <div class="avia-handheld-stage" id="avia-handheld-stage">
                       <div class="handheld-device avia-handheld-device">
-                        <img src="sprites/prop-handheld.png" alt="Avia 游戏掌机" class="handheld-shell" />
+                        <img src="sprites/prop-handheld.webp" alt="Avia 游戏掌机" class="handheld-shell" />
 
                         <button
                           type="button"
@@ -631,8 +635,8 @@
                           data-cursor="pointer"
                           aria-label="Avia 掌机屏幕，点击重播亮屏动画"
                         >
-                          <img src="sprites/game-cards.png" alt="纸牌挑战游戏画面" class="handheld-screen-art avia-art-cards" />
-                          <img src="sprites/game-brain.png" alt="Yami 的个人游戏封面" class="handheld-screen-art avia-art-brain" />
+                          <img src="sprites/game-cards.webp" alt="纸牌挑战游戏画面" class="handheld-screen-art avia-art-cards" />
+                          <img src="sprites/game-brain.webp" alt="Yami 的个人游戏封面" class="handheld-screen-art avia-art-brain" />
                           <span class="screen-boot-flash" aria-hidden="true"></span>
                           <span class="screen-static-noise" aria-hidden="true"></span>
                           <span class="screen-scanlines" aria-hidden="true"></span>
@@ -684,7 +688,7 @@
                 data-pos="hidden"
                 data-station="sanchuang"
                 data-eyebrow="04 · AI 出海 0→1 · TOYMATRIX"
-                data-company="三创赛国一"
+                data-company="ToyMatrix"
                 data-role="队长 · 玩具特工队（2026 全国总决赛一等奖）"
                 data-desc="带队打造面向中小玩具厂出海的 AI 智能运营平台 ToyMatrix，打通机会识别、品牌内容、合规检查与数字化交付，帮澄海、义乌产业带解决「制造强、运营弱」的痛点。"
               >
@@ -716,24 +720,25 @@
                 data-idx="4"
                 data-pos="-1"
                 data-station="cats"
-                data-eyebrow="05 · 灵感充电 · CAT ARCHIVE"
+                data-eyebrow="05 · 灵感充电 · OFF DUTY"
                 data-company="猫咪美照主理人"
                 data-role="35mm 吸猫档案馆 · 18 帧"
                 data-desc="人生真是喵᳐᳐  喵᳐᳐  又咪᳐᳐  咪᳐᳐ 呀੭"
               >
                 <div class="showcase-corner-meta" aria-hidden="true">
-                  <span>05 / CAT ARCHIVE</span>
+                  <span>05 / LIFE ARCHIVE</span>
                   <span id="cat-deck-meta">18 FRAMES · DRAG ⇄</span>
                 </div>
                 <div class="station-prop-col">
                   <div class="cat-gallery-wrap" id="cat-gallery-wrap" data-frame="slide">
                     <div class="cat-coverflow-view" id="cat-coverflow-view" data-cursor="pointer" aria-label="猫咪横向景深画廊，可左右拖拽、点两侧切换或点正中放大查看">
                       <div class="cat-cf-stage" id="cat-cf-stage">
-                        <div class="cat-cf-card" data-slot="-2"><span class="cat-cf-photo"><img src="cats/cat-17.jpg" alt="" draggable="false" loading="lazy" /></span><span class="cat-cf-stamp" aria-hidden="true">#17</span></div>
-                        <div class="cat-cf-card" data-slot="-1"><span class="cat-cf-photo"><img src="cats/cat-18.jpg" alt="" draggable="false" loading="lazy" /></span><span class="cat-cf-stamp" aria-hidden="true">#18</span></div>
-                        <div class="cat-cf-card" data-slot="0"><span class="cat-cf-photo"><img src="cats/cat-01.jpg" alt="Yami 收集的猫咪美照第 1 张" draggable="false" loading="lazy" /></span><span class="cat-cf-stamp" aria-hidden="true">#01</span></div>
-                        <div class="cat-cf-card" data-slot="1"><span class="cat-cf-photo"><img src="cats/cat-02.jpg" alt="" draggable="false" loading="lazy" /></span><span class="cat-cf-stamp" aria-hidden="true">#02</span></div>
-                        <div class="cat-cf-card" data-slot="2"><span class="cat-cf-photo"><img src="cats/cat-03.jpg" alt="" draggable="false" loading="lazy" /></span><span class="cat-cf-stamp" aria-hidden="true">#03</span></div>
+                        <template id="cat-card-template">
+                          <div class="cat-cf-card">
+                            <span class="cat-cf-photo"><img alt="" draggable="false" /></span>
+                            <span class="cat-cf-stamp" aria-hidden="true"></span>
+                          </div>
+                        </template>
                       </div>
                       <div class="cat-cf-nav">
                         <button type="button" class="cat-cf-arrow" id="cat-cf-prev" data-cursor="pointer" aria-label="上一张猫咪美照">←</button>
@@ -786,13 +791,13 @@
       >
         <div class="yami-pet-bubble" id="yami-pet-bubble" role="status" aria-live="polite" hidden></div>
         <div class="yami-pet-body" id="yami-pet-body">
-          <img src="sprites/yami-idle.png" alt="叶敏像素桌宠站姿" class="pet-sprite" data-pose="idle" draggable="false" />
-          <img src="sprites/yami-smile.png" alt="" class="pet-sprite" data-pose="smile" draggable="false" aria-hidden="true" />
-          <img src="sprites/yami-drag.png" alt="" class="pet-sprite" data-pose="drag" draggable="false" aria-hidden="true" />
-          <img src="sprites/yami-sit-edge.png" alt="" class="pet-sprite" data-pose="sit-edge" draggable="false" aria-hidden="true" />
-          <img src="sprites/yami-sit-floor.png" alt="" class="pet-sprite" data-pose="sit-floor" draggable="false" aria-hidden="true" />
-          <img src="sprites/yami-dizzy.png" alt="" class="pet-sprite" data-pose="dizzy" draggable="false" aria-hidden="true" />
-          <img src="sprites/yami-happy.png" alt="" class="pet-sprite" data-pose="happy" draggable="false" aria-hidden="true" />
+          <img src="sprites/yami-idle.webp" alt="叶敏像素桌宠站姿" class="pet-sprite" data-pose="idle" draggable="false" />
+          <img src="sprites/yami-smile.webp" alt="" class="pet-sprite" data-pose="smile" draggable="false" aria-hidden="true" />
+          <img src="sprites/yami-drag.webp" alt="" class="pet-sprite" data-pose="drag" draggable="false" aria-hidden="true" />
+          <img src="sprites/yami-sit-edge.webp" alt="" class="pet-sprite" data-pose="sit-edge" draggable="false" aria-hidden="true" />
+          <img src="sprites/yami-sit-floor.webp" alt="" class="pet-sprite" data-pose="sit-floor" draggable="false" aria-hidden="true" />
+          <img src="sprites/yami-dizzy.webp" alt="" class="pet-sprite" data-pose="dizzy" draggable="false" aria-hidden="true" />
+          <img src="sprites/yami-happy.webp" alt="" class="pet-sprite" data-pose="happy" draggable="false" aria-hidden="true" />
         </div>
         <span class="yami-pet-shadow" aria-hidden="true"></span>
       </div>
@@ -817,8 +822,8 @@
 
     <!-- 夜空星月与云朵装饰（与首屏呼应） -->
     <div class="footer-sky-decor" aria-hidden="true">
-      <img src="sprites/hero-moon.png" alt="" class="footer-moon" />
-      <img src="sprites/hero-cloud-sm.png" alt="" class="footer-cloud-sm" />
+      <img src="sprites/hero-moon.webp" alt="" class="footer-moon" />
+      <img src="sprites/hero-cloud-sm.webp" alt="" class="footer-cloud-sm" />
       <span class="sky-sparkle fsp-1">✦</span>
       <span class="sky-sparkle fsp-2">✦</span>
     </div>
@@ -828,8 +833,8 @@
         <h2 class="sr-only">LET’S MAKE SOMETHING FUN.</h2>
         <!-- 两行大字随滚动进度从画面左右外侧对向滑入合体 -->
         <div class="footer-headline-split" aria-hidden="true">
-          <img src="sprites/footer-line-1.png" alt="" class="footer-headline-line footer-line-top" />
-          <img src="sprites/footer-line-2.png" alt="" class="footer-headline-line footer-line-bottom" />
+          <img src="sprites/footer-line-1.webp" alt="" class="footer-headline-line footer-line-top" />
+          <img src="sprites/footer-line-2.webp" alt="" class="footer-headline-line footer-line-bottom" />
         </div>
         <div class="footer-subtitle-row">
           <span class="tagline-line" aria-hidden="true"></span>
@@ -847,7 +852,7 @@
           data-cursor="pointer"
           hidden
         >
-          <img src="sprites/hero-books-console.png" alt="" class="nudge-console-icon" aria-hidden="true" />
+          <img src="sprites/hero-books-console.webp" alt="" class="nudge-console-icon" aria-hidden="true" />
           <span>好像漏掉一个彩蛋？试试我做的小游戏</span>
           <span class="nudge-arrow" aria-hidden="true">▸</span>
         </button>
@@ -969,6 +974,11 @@
 
   <script src="config.js"></script>
   <script src="winter-snow.js"></script>
+  <dialog id="journal" aria-labelledby="journal-title">
+    <form method="dialog"><button aria-label="关闭手账">×</button></form>
+    <div id="journal-body"></div>
+  </dialog>
+  <script src="journal.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

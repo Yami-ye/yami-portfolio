@@ -2131,6 +2131,10 @@ body.snow-enabled .winter-snow-cap {
   will-change: transform, opacity;
 }
 
+.cat-cf-card:not([data-slot]) {
+  display: none;
+}
+
 .cat-cf-stage.is-dragging .cat-cf-card {
   transition: none;
 }
